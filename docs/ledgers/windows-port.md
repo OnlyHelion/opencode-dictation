@@ -189,12 +189,31 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   the user: (a) keep the workaround; (b) DOM-injection experiment - detect a focused
   non-composer input/textarea and write via the native value setter + input event
   (works with React-controlled inputs but is fragile across Desktop updates); (c) file
-  an upstream SDK feature request. AWAITING USER choice.
+  an upstream SDK feature request.
+
+- 2026-12-06 00:3x: user picked (c), upstream feature request, with a duplicate check
+  first. Searched anomalyco/opencode ("question tool", "type your own answer", "plugin
+  focused input", "gui plugin question", "voice dictation plugin", "dictation"): no
+  duplicate. Nearest neighbors, all distinct: #51209 (open; V2 TUI composer exposure -
+  TUI surface, not GUI), #59469 (merged; the GUI Composer API we already use - no
+  question-field coverage), #33300 (open; native Desktop voice input - much larger
+  feature), question-tool issues #45230/#34476/#65823/#67933 (custom-answer UX/bugs,
+  unrelated). qonto/opencode-dictation has zero issues. FILED:
+  https://github.com/anomalyco/opencode/issues/68580 "[FEATURE]: GUI plugin API:
+  expose the question tool's custom-answer field (or the focused text input) to
+  plugins", labels type/feature + area/plugins, filed as OnlyHelion. Body: problem
+  (Composer is the only plugin text-write surface; question answer field is host-only),
+  real-world case (whisper.cpp dictation plugin fork link, Desktop 2.4.5 /
+  @opencode/plugin 2.2.5), two proposals (question-answer handle or focused-editable
+  handle), alternatives considered. Temp body file deleted after filing. "tie rows"
+  still unanswered.
 
 ## Next moves (status)
 
-1. Await the user's choice on the question-dialog dictation bug (workaround vs DOM
-   injection vs upstream request) and their answer on what "tie rows" meant.
+1. Question-dialog dictation bug: upstream request filed (#68580); workaround stands
+   (dictate -> text lands in the composer -> dismiss the question -> send there) until
+   upstream responds. Nothing to build; do not attempt the DOM injection unless asked.
+   Still awaiting the user's answer on what "tie rows" meant.
 2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
    (e.g. 4000 window / 2000 hop) - one constant + gate + commit. Deferred until asked.
 3. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
