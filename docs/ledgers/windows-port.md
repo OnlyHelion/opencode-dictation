@@ -59,6 +59,14 @@
   holds full-recording PCM (worst case ~115 MB at 600 s cap, freed on stop) - accepted v1.
   Step 3 RUNNING (ses_db8813cddffebtWfvoDYjaEm5g): gui.tsx + Ipc wiring.
 
+- 2026-12-05 ~19:5x: user: "yes send agents to do that" -> PHASE 2 APPROVED: resident
+  whisper-server.exe for live dictation (kills the ~1-2 s per-chunk process start + model
+  reload; hop may shrink). Serial agent chain again; supervisor verifies the server binary
+  empirically first and writes the spec. Constraints carried over: toggle off = unchanged;
+  graceful fallback to per-chunk whisper-cli if the server path fails; no new downloads
+  (whisper-server.exe already ships inside the checksum-verified runtime zip; macOS brew
+  ships it too per research).
+
 - 2026-12-05 19:44: user hand-check of live dictation (supersedes "AWAITING USER
   HAND-CHECK" above - basic flow USER-CONFIRMED working): "Okay, this is me trying out the
   live dictation. It's working fine so far. I'm going to be quiet now for a couple of
@@ -74,6 +82,19 @@
   whisper-server.exe (already inside the checksum-verified runtime zip we download) removes
   the ~1-2 s per-chunk process start + model reload; then hops can shrink. Not approved to
   build yet - proposed, awaiting user go-ahead.
+
+- 2026-12-05 ~20:1x: supervisor verified whisper-server.exe EMPIRICALLY before specing
+  Phase 2 (script %TEMP%\opencode\server-probe.mjs): binary present in the runtime
+  Release dir; ready ~570 ms (GET / -> 200); POST /inference multipart field `file` ->
+  200 JSON {text} with leading space + trailing newline (TRIM); warm ~530 ms for 8.1 s
+  audio at -t 16 (3 s chunk should be ~300-400 ms vs ~2-3 s via CLI spawn); -t defaults
+  to 4 so MUST pass min(cpus,16); -sns accepted (may cut sigh/chuckle hallucinations);
+  --vad needs separate VAD model - skipped (window RMS gating stays). Phase 2 spec:
+  %TEMP%\opencode\opencode-dictation-notes\phase2-server-spec.md. Serial steps: Step 4
+  = src/server.ts lifecycle + tests (owns server.ts, whisper.ts, test/server.test.ts);
+  Step 5 = gui.tsx Ipc wiring (startChunkServer/stopChunkServer, CLI fallback, poison).
+  Timing constants unchanged this phase. No new downloads/deps. User approved: "yes send
+  agents to do that" (19:5x, logged in User reports above).
 
 - 2026-12-05 ~20:4x: Step 3 DONE, commit cb7bdd1 (pushed). gui.tsx only; whisper.ts
   untouched. transcribeChunk Ipc (shared TranscribeInput struct + runTranscribe helper in
