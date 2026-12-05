@@ -59,6 +59,22 @@
   holds full-recording PCM (worst case ~115 MB at 600 s cap, freed on stop) - accepted v1.
   Step 3 RUNNING (ses_db8813cddffebtWfvoDYjaEm5g): gui.tsx + Ipc wiring.
 
+- 2026-12-05 19:44: user hand-check of live dictation (supersedes "AWAITING USER
+  HAND-CHECK" above - basic flow USER-CONFIRMED working): "Okay, this is me trying out the
+  live dictation. It's working fine so far. I'm going to be quiet now for a couple of
+  seconds. Yeah, there we have some things. Although I did kinda sigh and I did do a little
+  chuckle kind of thing. So I guess it technically Even in the silence. Question is, can we
+  make it faster? Now, after I turned it off, it looks like it's removed the sigh and the
+  chuckle that I did. It happened between seconds and yeah. Interesting."
+  Observations: (a) sigh/chuckle DID produce live text during "silence" (they pass the
+  0.01 RMS gate - audible non-speech); (b) the final full-file pass REMOVED them - the
+  replace-draft design working as intended; explanation for user: truncated near-silent
+  chunk audio makes whisper hallucinate, the full pass has real context and doesn't.
+  (c) OPEN QUESTION from user: "can we make it faster?" -> answer is Phase 2: resident
+  whisper-server.exe (already inside the checksum-verified runtime zip we download) removes
+  the ~1-2 s per-chunk process start + model reload; then hops can shrink. Not approved to
+  build yet - proposed, awaiting user go-ahead.
+
 - 2026-12-05 ~20:4x: Step 3 DONE, commit cb7bdd1 (pushed). gui.tsx only; whisper.ts
   untouched. transcribeChunk Ipc (shared TranscribeInput struct + runTranscribe helper in
   main, debug log labels final/chunk). LiveSession in setup(): baseline=composer.text() at
