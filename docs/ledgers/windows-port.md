@@ -46,6 +46,19 @@
   named "Live dictation", styled like the "Send automatically" row (ui.Toggle); (c) off by
   default so current batch behavior is unchanged for everyone else.
 
+- 2026-12-05 ~20:2x: serial agent chain progress. Spec written to
+  %TEMP%\opencode\opencode-dictation-notes\live-dictation-spec.md (architecture fixed:
+  PCM tap via ScriptProcessorNode, 3 s window / 2 s hop chunks, silence-gated, serial
+  transcribe queue in main via new transcribeChunk Ipc, window-side draft + dedupeChunk,
+  composer.setText(baseline+draft) live, final full-file pass replaces draft).
+  Step 1 DONE commit 3215b1a: liveDictation schema+default false, toggle row under
+  "Send automatically" (ui.Switch), README row. Step 2 DONE commit 27908dd: src/chunks.ts
+  (resample, dedupeChunk, HOP_MS/WINDOW_MS), recorder.ts chunk() PCM tap, test/chunks.test.ts
+  12 tests (19 total pass). Supervisor review notes: cursor gated on real sample arrival so
+  no unbounded drift; late calls widen overlap or skip (final pass covers); blocks array
+  holds full-recording PCM (worst case ~115 MB at 600 s cap, freed on stop) - accepted v1.
+  Step 3 RUNNING (ses_db8813cddffebtWfvoDYjaEm5g): gui.tsx + Ipc wiring.
+
 - 2026-12-05 19:27: user: "\"One more try, one more try...\" that was me talking not a
   hallucination". REJECTS the earlier explanation (entries below at 18:58 and ~19:0x) that
   the repetition was a whisper silence/hallucination artifact: the user actually said it,
