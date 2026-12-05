@@ -38,6 +38,14 @@
 
 ## User reports
 
+- 2026-12-05 19:31: user: "OK plan is this: You will supervise agents working in serial.
+  It will be a toggle in the settings called \"Live dictation\" (img1 as ref)" + screenshot
+  of the "Send automatically" settings row (toggle switch on the right). DECISION: Phase 1
+  live dictation approved. Constraints: (a) I supervise subagents SERIALLY - one at a
+  time, never two in this worktree at once; (b) feature is a Settings -> Dictation toggle
+  named "Live dictation", styled like the "Send automatically" row (ui.Toggle); (c) off by
+  default so current batch behavior is unchanged for everyone else.
+
 - 2026-12-05 19:27: user: "\"One more try, one more try...\" that was me talking not a
   hallucination". REJECTS the earlier explanation (entries below at 18:58 and ~19:0x) that
   the repetition was a whisper silence/hallucination artifact: the user actually said it,
