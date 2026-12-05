@@ -38,6 +38,14 @@
 
 ## User reports
 
+- 2026-12-05 20:14/20:15: user: "I dont really remember what i said so you should just
+  make one for me to read" - the turbo test's spoken content is unrecoverable. Log check:
+  ZERO "chunk via" / "Transcribed " lines in opencode.log - their test ran under the
+  debug-level build (filtered out); the info-level build (b483dbe, 20:14) postdates it,
+  so past tests are unverifiable from logs. Composed a read-aloud passage stressing the
+  "check in it"/"chicken" mishearing + numbers/dates + a 3 s mid-pause (silence gating);
+  told user to Reload once (ensure new bundle) then dictate it. Awaiting the new test.
+
 - 2026-12-05 20:13: user: "did one and you can do 2" - option 1 DONE by user (model
   switched to large-v3-turbo-q5_0 via the dropdown, their saved setting), option 2
   APPROVED for me: bump the chunk-path log lines debug->info with per-chunk timing so the
