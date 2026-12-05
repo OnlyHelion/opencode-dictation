@@ -84,6 +84,12 @@
   ModelRow in settings-page.tsx; custom mode also initializes when the saved value is not
   a preset. Lint/typecheck/test/bundle green.
 
+- 2026-12-05 ~19:2x: user screenshots: host's native select (img1/img3: chevron field,
+  checkmarked list) vs my ui.Menu trigger (img2/img4: plain button, no check). Fix:
+  feature-detect `ui.Select` on the runtime ui object at render time (types are 2.2.5 and
+  lack it; runtime comes from the Desktop app). Native select when present, Menu fallback
+  otherwise. Commit after this line.
+
 ## Next moves (status)
 
 1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
