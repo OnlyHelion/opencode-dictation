@@ -36,12 +36,12 @@
   (1D76DB), ready-for-human (0052CC); wontfix already existed. Verified all five present.
 - No CLAUDE.md, no GLOSSARY/CONTEXT legacy files, no docs/adr yet (skills proceed silently).
 
-## Next moves (not started)
+## Next moves (status)
 
-1. Commit the setup files (docs/agents/*, AGENTS.md block, this ledger).
-2. Register plugin: add `"K:\\OpenCode Dictation"` to `plugins` in
-   `C:\Users\tonyc\.config\opencode\opencode.jsonc` (currently `["opencode-mobile-notifications"]`).
+1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
+2. DONE: branch pushed to origin (`windows-support`, tracks origin); plugin registered -
+   `"K:\\OpenCode Dictation"` added to `plugins` in
+   `C:\Users\tonyc\.config\opencode\opencode.jsonc`.
 3. User restarts Desktop, Ctrl+D, live-test mic; first run downloads runtime + model
    (`large-v3-turbo-q5_0`, ~574 MB) behind confirm dialogs. Electron mic permission on
    Windows is the one untested unknown.
-4. Optional: push branch to origin.
