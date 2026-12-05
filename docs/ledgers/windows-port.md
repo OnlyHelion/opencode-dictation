@@ -11,7 +11,8 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
 - Branch `windows-support`, pushed through the 22:28-fix commit (chevron pin + legacy
   row retirement).
 - Model row = prototype variant C ("Aligned master-detail"): fixed-width control column
-  with a pinned-width preset select + compact Browse…; folder panel (Browse → confirm
+  with a right-anchored preset select (chevron locked next to Browse…, long names grow
+  the control leftward) + compact Browse…; folder panel (Browse → confirm
   folder → full-width .bin rows, check on the saved one). The panel is NOT dismissible
   while mounted: it stays open through outside clicks, Escape and picks, and closes only
   when the settings menu is left (row unmount). The row's title+description column is
@@ -65,6 +66,18 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   listeners and the pick's setFolder(undefined) are gone, so a pick's confirmation is
   the toast + label + check moving in place. Pre-check OK (36 tests, typecheck clean,
   33.01 kB), AWAITING USER hand-check.
+
+- 2026-12-05 ~23:1x: user reports the f7e37f5 width pin did NOT hold - the chevron still
+  slides with label length - and asks for the chevron locked next to Browse… with the
+  model name growing leftward. Asar inspection found the real mechanism: the host's
+  settings CSS forces `[data-component=select-v2-root] { width: fit-content;
+  max-width: 100% }` inside the settings dialog, so the Select hugs its label; the
+  scoped `width: 100% !important` never took effect (cause not fully identified). New
+  approach implements the user's spec directly and works WITH the host CSS: the select
+  wrapper is a right-aligned flex row (`flex justify-end`), so the Select's right edge -
+  and the chevron - is fixed next to Browse… in every state and a longer name grows the
+  control leftward. The scoped width CSS and its wrapper class are removed. Pre-check OK
+  (36 tests, typecheck clean), AWAITING USER hand-check.
 
 ## Next moves (status)
 
