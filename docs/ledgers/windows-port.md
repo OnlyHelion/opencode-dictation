@@ -23,6 +23,16 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~21:5x: user (dictated): "It's a bit fucked, uh, visually. But the
+  underlying logic works, as it should, I believe. img4 is how it looked in the
+  prototype, dont mind the color thats just a opencode theme difference" + 4 screenshots:
+  img1 preset row (clean), img2 custom-no-folder (field+Apply under control row), img3
+  custom-with-panel (field+Apply orphaned BELOW the panel), img4 the prototype's variant C
+  (control row, panel with highlighted+checked row, right-aligned "saved: ..." line, no
+  stray field). Reading: logic confirmed working by user; VISUAL alignment to the
+  prototype is the task - notably the custom field+Apply must not dangle below the panel,
+  and states should match img4's structure. Colors ignored (theme difference).
+
 - 2026-12-05 ~21:4x: prototype agent delivered K:\OpenCode Dictation\prototype-model-row.html
   (untracked throwaway; 3 variants A single-control / B combobox / C master-detail,
   ?variant= + floating switcher; agent recommends A; notes in
