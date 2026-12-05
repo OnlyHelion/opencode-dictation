@@ -90,6 +90,11 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   list still carries the full label. Applied to the saved-path option label and the Menu
   fallback. Pre-check OK, AWAITING USER hand-check.
 
+- 2026-12-05 ~23:3x: user picked the other clip direction: hide the END, keep the head
+  ("flip it, make the end get hidden"). clipLabel now keeps label.slice(0, max-1) +
+  trailing ellipsis (32-char cap unchanged); test flipped to match. Pre-check OK,
+  AWAITING USER hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
