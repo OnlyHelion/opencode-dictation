@@ -23,6 +23,15 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 20:28: user (with screenshot of Settings -> Dictation): "send an agent to do
+  one last thing. Change the description text for live dictation to this 'The transcript
+  updates as you talk, a final pass cleans it up' and then to add a button option when
+  users pick 'custom' to select a file from the file browser" - two small UI changes,
+  delegated to ONE subagent (serial supervision; user said "send an agent"): (1) Live
+  dictation row description text; (2) when Model = Custom… is picked, offer a button to
+  browse for a model file instead of typing the name. Note: the Phase 2 routing proof
+  (info-log dictation) is still outstanding; this new task takes priority per the user.
+
 - 2026-12-05 20:18: user's turbo read-aloud test. Script read vs text received:
   script "I said check in it - not chicken in it..." -> received "I said, check in, in it.
   Not chicken, in it." (doubled "in" - likely their hesitation while reading, or seam);
