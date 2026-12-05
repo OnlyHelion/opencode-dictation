@@ -23,6 +23,31 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~20:45: user: "new err toast Popped up. You can check the logs now. There's
+  also some weird thing that happened right now where it wasn't listening to my
+  microphone for some reason. But restarting it seemed to have worked." Two events:
+  (a) the diagnostic Browse repro ran and the new toast appeared (expected - it is the
+  diagnostic build; renderer.log should now hold the real defect via console.error);
+  (b) NEW, separate symptom: during some dictation the mic was not being listened to
+  (no audio captured?), and "restarting it" fixed it - restart target unstated (Desktop
+  or the dictation session). Investigate both from renderer.log + opencode.log before
+  concluding.
+  Diagnosis (20:44-20:50): renderer.log shows the picker console.error at 20:42:05 but
+  the cause serialized as "[object Object]" (Electron log is shallow). Two ScriptProcessor
+  warnings at 20:42:27/20:42:52 = two record() sessions, yet ZERO [dictation] lines in
+  opencode.log = the transcribe Ipc never arrived. Root cause candidate found in OUR code:
+  recorder.stop() calls decodeAudioData on the recorded bytes; a mic that delivers nothing
+  (device glitch / exclusive-mode hold) yields an empty buffer and decodeAudioData THROWS
+  -> finish() (try/finally, no catch) propagates -> toggle() toasts the raw message and
+  discards: no live text, no final text, no server log line, next session fine. Matches
+  "wasn't listening to my microphone... restarting worked". Fixes shipped: (1) stop()
+  returns a header-only silence WAV when the recording is empty or undecodable (console.error
+  first), so the final pass runs and the user gets "No speech detected"; (2) new dumpError()
+  flattens the err.cause chain to a string for renderer.log (picker catch, final-pass catch,
+  toggle catch all log now) so the next Desktop-side IPC defect is readable. Gate: 30 tests,
+  bundle 29.60 kB. STILL OPEN: the picker defect itself (needs one more Browse click after
+  reload to capture the flattened cause).
+
 - 2026-12-05 ~20:36-20:40: user: "got this error" + toast screenshot "Desktop IPC
   handler failed", then (answering my question) "clicked browse file browser opened up
   went to where models stashed picked one and the error toast appeared". So: Browse ->
