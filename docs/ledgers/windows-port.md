@@ -224,11 +224,23 @@ Existing verbatim quotes were scrubbed from this file and both archives.
   invariant); repo-name/history choices pending with the user. Fork main is unchanged
   (docs stay there); windows-live-dictation lives on the fork for the PR.
 
+- 2026-12-06 01:0x: PR check per user request. Found the DCO check FAILING (action_
+  required): commit 9b69b1c lacked a Signed-off-by line, blocking merge. Fixed by
+  `git commit --amend -s` (sign-off = OnlyHelion <onlyhelion@users.noreply.github.com>,
+  matches author), force-pushed with --force-with-lease -> new sha 7df0fb0. First amend
+  attempt was refused by the pre-commit hook (oxfmt flagged AGENTS.md line endings);
+  resolved by running oxfmt on AGENTS.md, then re-amend passed the full gate. DCO now
+  SUCCESS on 7df0fb0. PR remaining state: mergeable, DCO green, but mergeStateStatus
+  BLOCKED + reviewDecision REVIEW_REQUIRED - i.e. it now only waits on a human reviewer
+  (nothing actionable for us). No comments/reviews yet; upstream still dormant. Local
+  back on main (clean); windows-live-dictation on the fork now at 7df0fb0.
+
 ## Next moves (status)
 
-1. Watch qonto/opencode-dictation#2. Expect little activity (dormant repo). If nothing
-   happens, spin off the user's own repo with attribution - pending their repo-name and
-   history decisions. No Mac hardware available here; the PR flags macOS as untested.
+1. Watch qonto/opencode-dictation#2 (DCO fixed 2026-12-06; now purely awaiting review).
+   Expect little activity (dormant repo). If nothing happens, spin off the user's own
+   repo with attribution - pending their repo-name and history decisions. No Mac hardware
+   available here; the PR flags macOS as untested.
 2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
    (e.g. 4000 window / 2000 hop) - one constant + gate + commit. Deferred until asked.
 3. Nothing else pending. Do not start unrequested work. Do NOT attempt the DOM
