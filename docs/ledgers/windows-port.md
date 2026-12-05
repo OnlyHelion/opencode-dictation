@@ -23,6 +23,35 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~21:27: user (dictated): "Also, when the name of the transcriber module is
+  very long, like the turbo one is, the whole row pretty much grows infinitely. So there
+  should probably be a stop somewhere where things start getting omitted or truncated."
+  Screenshot evidence (21:26): the top dropdown rendered the FULL turbo path and stretched
+  the row. Fix in the same commit as the Apply toast: display labels collapse paths to
+  their file name via a new pure displayName() helper; the full path stays in the field
+  and the saved value.
+
+- 2026-12-05 ~21:3x: user (dictated): "The toast did not come up. And I am not sure if
+  it is applied or not. This is me dictating again." Reading: the toast-on-Apply was not
+  in the tested build (it was still being implemented when they clicked); the row-pick
+  build (987c769) had no Apply toast by design. "Applied or not": the 21:26 screenshot
+  already proved the turbo pick applied (check icon + Using note + path in field); the
+  redundant Apply changed nothing. Shipping the toast now.
+  SHIPPED same commit: toast "Model changed / <file name>" (variant success) on Apply,
+  preset pick and row pick, via a notify prop into SettingsView/ModelRow wired to
+  ctx.toast in gui.tsx; new pure displayName() helper (+test) collapses saved paths to
+  the file name in the top dropdown label so the row stops stretching (full path stays
+  in the field and the saved value). Gate: 36 tests, typecheck clean, bundle 32.25 kB.
+
+- 2026-12-05 ~21:26: user: "Right, this is me trying to use turbo. Don't know if it is
+  yet, because there's still no acknowledgement of changing. Maybe there should be like
+  a toast. Or some kind of sign that this has changed. When I click apply." + screenshot
+  where the inline panel works: check icon on ggml-large-v3-turbo-q5_0.bin, field = full
+  path, note "Using ggml-large-v3-turbo-q5_0.bin", top dropdown = full path. Reading: the
+  row pick applies and acknowledges (note + check prove turbo IS active right now); the
+  gap is Apply - clicking it gives no sign, and saveDraft clears the Using note, erasing
+  the last trace of the change. Fix: toast on every model save (Apply, preset, row pick).
+
 - 2026-12-05 ~21:00: user (dictated): "send an agent to fox this, the ui here is a
   mess. this is me dictating I don't know if it applied or not I picked the small one.
   from browse. You tell me if it actually applied or not, cause I did not because I did
