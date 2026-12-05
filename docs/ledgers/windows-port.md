@@ -38,11 +38,19 @@
 
 ## User reports
 
+- 2026-12-05 19:27: user: "\"One more try, one more try...\" that was me talking not a
+  hallucination". REJECTS the earlier explanation (entries below at 18:58 and ~19:0x) that
+  the repetition was a whisper silence/hallucination artifact: the user actually said it,
+  so the transcript was faithful. The transcript at 18:58 contained no artifact at all.
+  The silence-hallucination caveat for chunked live dictation still stands as a research
+  finding, but it was NOT demonstrated in this user's session.
+
 - 2026-12-05 18:58: "Hello. This is using dictation. / One more try, one more try. /
   this is me typing, its pretty slow?" - READ THIS AS DICTATION OUTPUT: the Windows port
   works end-to-end (record -> transcribe -> insert into prompt). Two observations:
   (a) transcription latency feels slow to the user; (b) whisper repetition artifact on
   trailing silence ("One more try, one more try.") - normal whisper behaviour, not a bug.
+  [b) REJECTED by user at 19:27 - it was real speech, not an artifact.]
 
 - 2026-12-05 (post-restart Desktop test): "opencode-dictation Failed -
   ReferenceError: process is not defined" at eval in `oc://renderer/assets/main-C44VjLUd.js`
@@ -60,7 +68,8 @@
   %LOCALAPPDATA%\opencode-dictation\bin\Release): default threads 7.96 s, -t 8 4.37 s,
   -t 16 2.93 s, -t 32 2.78 s. whisper-cli default is ~4 threads. Fix: transcribe() now
   passes `-t min(cpus, 16)`. Also noted: "One more try, one more try." repetition is
-  whisper looping on trailing silence - normal, not a bug. Bench script kept at
+  whisper looping on trailing silence - normal, not a bug. [REJECTED by user at 19:27 -
+  they said it; transcript was faithful.] Bench script kept at
   %TEMP%\opencode\dictation-bench.mjs, wav at dictation-bench.wav.
 
 - 2026-12-05 ~19:1x: user decision "Id like to test small" -> test `small.en` (already
