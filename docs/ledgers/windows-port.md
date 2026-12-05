@@ -23,6 +23,27 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~20:36-20:40: user: "got this error" + toast screenshot "Desktop IPC
+  handler failed", then (answering my question) "clicked browse file browser opened up
+  went to where models stashed picked one and the error toast appeared". So: Browse ->
+  native dialog opened -> file picked -> RPC died. Traced the string in the Desktop
+  2.4.5 asar: it is the IPC client's generic error for a handler DEFECT (Die), and our
+  browse catch re-notifies it as the toast title (screenshot has title only, no
+  description - consistent with our notify). opencode.log has NO dictation/chunk/
+  download lines at 20:36, so it is not the transcribe path. The dying chain is
+  Desktop-internal: FilesOpenFilePicker -> DesktopFiles.openFilePicker -> after
+  showOpenDialog: stat(each picked path) / grant / release. Likely a Desktop bug
+  (or an out-of-workspace stat defect). Workaround that works today: type/paste the
+  full .bin path into the Custom field (isModelPath accepts it). Websearch: known bug
+  family #50153/#50599 (renderer sent undefined picker fields, codec rejected BEFORE
+  the dialog) fixed in 2.0.14+/2.2.4 - user is on 2.4.5 and their dialog DID open, so
+  this is a DIFFERENT, post-selection defect; the IPC layer hides it on err.cause.
+  Fix shipped: browse catch now console.error("[dictation] model picker failed", err,
+  err.cause) (renderer console -> Desktop renderer.log) and toasts "Could not pick a
+  model file" + "type the path in the field instead" instead of the raw generic
+  message. Gate: 30 tests, bundle 29.06 kB. NEXT: user reloads, clicks Browse once
+  more, picks a file; read renderer.log for the real defect, then fix precisely.
+
 - 2026-12-05 20:28: user (with screenshot of Settings -> Dictation): "send an agent to do
   one last thing. Change the description text for live dictation to this 'The transcript
   updates as you talk, a final pass cleans it up' and then to add a button option when
