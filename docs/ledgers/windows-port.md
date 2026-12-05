@@ -36,6 +36,16 @@
   (1D76DB), ready-for-human (0052CC); wontfix already existed. Verified all five present.
 - No CLAUDE.md, no GLOSSARY/CONTEXT legacy files, no docs/adr yet (skills proceed silently).
 
+## User reports
+
+- 2026-12-05 (post-restart Desktop test): "opencode-dictation Failed -
+  ReferenceError: process is not defined" at eval in `oc://renderer/assets/main-C44VjLUd.js`
+  (screenshot). Diagnosis: the window/renderer bundle evaluates `dist/gui-experimental.cjs`,
+  and my top-level `process.platform` / `process.arch` / `process.env` constants in
+  `src/whisper.ts` run at module load. The renderer shim provides `node:` modules (upstream's
+  top-level `os.homedir()` works) but NOT the `process` global. Fix: guard with
+  `typeof process` and compute lazily; keep main-process-only uses inside functions.
+
 ## Next moves (status)
 
 1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
