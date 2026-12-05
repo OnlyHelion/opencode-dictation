@@ -129,6 +129,17 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   blocks <style> elements (asar hits were Chromium i18n strings only). Pre-check OK,
   AWAITING USER hand-check.
 
+- 2026-12-05 ~23:5x: user hand-check confirmed the equal-width buttons ("That is
+  perfect") and caught a bug in the same pass: a plain Enter while dictating sends the
+  composer as-is, skipping the final cleanup pass. User's call: Enter should stop the
+  session like the shortcut does. Implemented in the setup window keydown capture
+  handler (gui.tsx onKeyDown): plain Enter (no modifiers, not Shift, not IME composing)
+  while recording calls toggle() - same stop path as the shortcut, final pass included -
+  and while busy (final pass still running) Enter is swallowed so nothing sends before
+  the cleanup write lands. Capture phase + stopPropagation keeps the host's own Enter
+  handler off the composer. ComposerPill hint now says "or Enter to stop". Pre-check OK,
+  AWAITING USER hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
