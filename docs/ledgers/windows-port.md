@@ -110,6 +110,20 @@
   (ses_db8717c73ffevWq4vcm5iQsH58): gui.tsx Ipc wiring (startChunkServer/stopChunkServer,
   transcribeChunk server->CLI fallback, warm-up at session start, stop at endLive/discard).
 
+- 2026-12-05 ~20:5x: Step 5 DONE, commit 6732475 (pushed, gate re-run by supervisor:
+  check OK, 24 tests, bundle 28.06 kB). gui.tsx: startChunkServer/stopChunkServer Ipc
+  (both Boolean, never throw); transcribeChunk resolves once then server->CLI fallback
+  (transcribeViaCli extracted; final pass byte-identical); window warms server
+  fire-and-forget at LiveSession start, stops it in endLive()/discard(). SUPERVISOR FIX
+  on top of the agent's diff: removed the stopServer() call from the chunk-failure catch -
+  it cleared the poison per chunk, so a persistently broken server would stall the serial
+  queue on every chunk (worst case 30 s readiness timeout each). Now the poison holds for
+  the session (server.ts already kills the slot on failure); endLive/discard reset it.
+  Agent's observation that prompted the fix is recorded in
+  %TEMP%\opencode\opencode-dictation-notes\step5-gui.md. PHASE 2 COMPLETE pending user
+  hand-check: Reload Desktop, Live dictation ON, Ctrl+D - expect first text ~2-4 s in
+  (model load) then updates every ~2 s with <1 s lag. Pre-check OK, awaiting user.
+
 - 2026-12-05 ~20:4x: Step 3 DONE, commit cb7bdd1 (pushed). gui.tsx only; whisper.ts
   untouched. transcribeChunk Ipc (shared TranscribeInput struct + runTranscribe helper in
   main, debug log labels final/chunk). LiveSession in setup(): baseline=composer.text() at
