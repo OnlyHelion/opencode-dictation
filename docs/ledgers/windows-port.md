@@ -23,9 +23,11 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   recoverable as a one-line preset addition on request, or a manual download into the
   folder + Browse. Row copy updated to match ("A preset - downloaded on first use from
   Hugging Face - or a .bin file picked with Browse…").
-- Live dictation Phase 1+2 code complete; the routing proof (info-level `chunk via
-  server` lines) is still outstanding - see Next moves.
-- Gate green: 36 tests, typecheck clean, bundle ~33.4 kB.
+- Live dictation Phase 1+2 code complete. The routing proof via `[dictation]` log lines
+  was retired 2026-12-06 (ctx.log never reaches opencode.log) - see the 00:0x entry.
+- Gate green at the 00:0x diagnostics cleanup: 37 tests, lint+typecheck clean, bundle
+  33.09 kB. Branch `windows-support`, everything pushed through c7e5aeb plus the
+  cleanup commit.
 
 ## User reports
 
@@ -140,16 +142,36 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   handler off the composer. ComposerPill hint now says "or Enter to stop". Pre-check OK,
   AWAITING USER hand-check.
 
+- 2026-12-06 00:0x: user hand-check confirmed c7e5aeb (Enter stops dictation, final pass
+  runs, second Enter sends after cleanup). Asked whether the `[dictation]` log is
+  necessary. Finding: opencode.log is healthy (~92k INFO lines, INFO/WARN only) but has
+  ZERO `[dictation]` lines despite many dictations - main-process `ctx.log.write` never
+  reaches that file, so the routing proof via opencode.log is dead. User decision:
+  "clean up any diagnostic that have been left behind". Removal inventory (pre-edit
+  line numbers, branch at c7e5aeb, tree clean):
+  - src/gui.tsx: dumpError helper (64-81); console.error sites in finish() (377),
+    toggle() (426), browse() folder pick (541) + folder listing (555); `log` helper
+    (617-618, ctx.log.write); routing lines log("info", chunk via server/cli) (735, 741)
+    - `const started` timing (724). Typecheck then caught three more log("info") sites
+      the first grep missed (different wording): "Transcribed X: N bytes in T ms" in
+      transcribeViaCli (its `what` param existed only to label that line - removed, with
+      the param, from transcribeViaCli/runTranscribe and both call sites), "Installed the
+      whisper.cpp runtime" in downloadRuntime, and "Downloaded model X" in download()'s
+      .then(). downloadRuntime now just returns downloadRuntime(); download() drops the
+      .then(). finish()'s catch became try/finally (the rethrow-only catch is gone);
+      toggle()/browse() catches keep their toasts, minus the console.error.
+  - src/recorder.ts: console.error "could not decode the recording" (132); behavior
+    (return silence) unchanged.
+  - KEPT: server.ts createLog ring buffer (functional - quotes the server's log tail in
+    startup-failure error messages, not a leftover); all toast notifications (user-
+    facing, not diagnostic).
+    Routing-proof Next-move item retired; if it ever matters again, use a temporary
+    marker file from the main process, not ctx.log.
+
 ## Next moves (status)
 
-1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
-   preset/path/pick states; no field+Apply anywhere; Model title stays at the row top
-   while the panel is open; panel survives outside clicks/Escape/picks and returns clean
-   after leaving settings).
-2. Still outstanding: the Phase 2 routing proof - one short dictation with the
-   info-level build loaded, then read `[dictation]` lines in
-   %USERPROFILE%\.local\share\opencode\log\opencode.log; verify `chunk via server in
-   X ms` + report first-chunk (model load) vs steady-state timings on turbo.
-3. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
-   (e.g. 4000 window / 2000 hop) - one constant + gate + commit.
-4. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
+1. Ship the diagnostics cleanup (this entry), commit + push, user hand-check that
+   dictation still works end to end (behavior must be identical; only logging removed).
+2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
+   (e.g. 4000 window / 2000 hop) - one constant + gate + commit. Deferred until asked.
+3. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
