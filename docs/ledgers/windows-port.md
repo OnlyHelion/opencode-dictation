@@ -11,9 +11,12 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
 - Branch `windows-support`, pushed through the 22:28-fix commit (chevron pin + legacy
   row retirement).
 - Model row = prototype variant C ("Aligned master-detail"): fixed-width control column
-  with a pinned-width preset select + compact Browse…; transient folder panel (Browse →
-  confirm folder → full-width .bin rows, check on the saved one; Escape/outside click
-  dismisses back to the pre-Browse row; a pick saves, toasts and closes the panel).
+  with a pinned-width preset select + compact Browse…; folder panel (Browse → confirm
+  folder → full-width .bin rows, check on the saved one). The panel is NOT dismissible
+  while mounted: it stays open through outside clicks, Escape and picks, and closes only
+  when the settings menu is left (row unmount). The row's title+description column is
+  top-pinned via the host's own data-align=start hook so the panel is the only thing
+  that grows.
 - The legacy typed-name row (Custom… field + Apply) is RETIRED per the user's 22:28
   lean. The one real loss: download-on-first-use for exotic names outside the presets -
   recoverable as a one-line preset addition on request, or a manual download into the
@@ -51,10 +54,24 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   Select still renders intrinsic (inline style beating the scoped CSS), next step is
   inspecting its DOM in the Desktop asar. AWAITING USER hand-check.
 
+- 2026-12-05 ~22:5x: user follow-up after the f7e37f5 hand-check: chevron pin and legacy
+  retirement not re-flagged (their screenshot shows the chevron parked next to Browse…
+  with the long turbo label). Two panel behaviors corrected and shipped: (1) the Model
+  title/description column must stay stuck to the row's top while the folder panel is
+  open - only the panel grows - done with the host's own hook (data-align=start on
+  settings-row; host CSS then aligns items flex-start), no scoped-CSS hack needed; (2)
+  the panel must not close on outside clicks or Escape and must not close on a pick -
+  it stays open until the settings menu is left; the document keydown/pointerdown
+  listeners and the pick's setFolder(undefined) are gone, so a pick's confirmation is
+  the toast + label + check moving in place. Pre-check OK (36 tests, typecheck clean,
+  33.01 kB), AWAITING USER hand-check.
+
 ## Next moves (status)
 
-1. User hand-check of the 22:28 fixes (reload Desktop; chevron stays put across preset/
-   path/pick states; no field+Apply anywhere; panel transience still as confirmed).
+1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
+   preset/path/pick states; no field+Apply anywhere; Model title stays at the row top
+   while the panel is open; panel survives outside clicks/Escape/picks and returns clean
+   after leaving settings).
 2. Still outstanding: the Phase 2 routing proof - one short dictation with the
    info-level build loaded, then read `[dictation]` lines in
    %USERPROFILE%\.local\share\opencode\log\opencode.log; verify `chunk via server in
