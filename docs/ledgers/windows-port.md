@@ -38,6 +38,13 @@
 
 ## User reports
 
+- 2026-12-05 20:13: user: "did one and you can do 2" - option 1 DONE by user (model
+  switched to large-v3-turbo-q5_0 via the dropdown, their saved setting), option 2
+  APPROVED for me: bump the chunk-path log lines debug->info with per-chunk timing so the
+  next test verifiably shows "chunk via server in X ms" / "chunk via cli (reason)". Doing
+  it myself (two-line change, not agent work). After the change: gate, commit, push, and
+  user dictates once more so I can read the log lines and report real per-chunk timings.
+
 - 2026-12-05 20:06: user: "with live dictation it wrote chicken it or something like
   that" - refines the 20:03 report: the misrecognition was "chicken it" (user had said
   "check in it"). Analysis for user: this is whisper's own acoustic mishearing (fast
