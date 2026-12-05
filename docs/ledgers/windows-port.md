@@ -45,6 +45,9 @@
   `src/whisper.ts` run at module load. The renderer shim provides `node:` modules (upstream's
   top-level `os.homedir()` works) but NOT the `process` global. Fix: guard with
   `typeof process` and compute lazily; keep main-process-only uses inside functions.
+  Fix committed `3d61762` (pushed): `proc` guarded const in whisper.ts; bundle verified -
+  top level only mentions process inside `typeof process>"u"?void 0:process`; the two
+  `process.platform` reads live in the main-only Ipc handler. Awaiting user Reload retest.
 
 ## Next moves (status)
 
