@@ -23,6 +23,23 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~20:5x: user (message itself dictated through the plugin, so voice input
+  worked): "Hello, hello, hello. Checking in again. Couldn't open it as we expected, but
+  I'm sure you'll be able to find out why now." Reading: the Browse repro ran on the
+  diagnostic build (c97da74) and the picker failed again as expected; renderer.log should
+  now hold the flattened cause chain. Read it and fix/file accordingly.
+  RESOLVED 20:52: renderer.log cause = "Selected attachments exceed the 20 MB limit"
+  (i18n key desktop.picker.error.sizeLimit in the Desktop asar). Desktop's desktop.pick
+  is attachment-oriented and refuses selected files over 20 MB; EVERY whisper model
+  exceeds that (tiny.en 75 MB+), so the native file dialog can never return a model.
+  Not fixable plugin-side via pick(). Redesign shipped: Browse... now picks a FOLDER
+  (pick({directory:true}), no size limit), then a new main-process Ipc listModels
+  (whisper.listModelFiles: .bin files directly in the folder, sorted, with sizes)
+  populates a "Model file" dropdown in the custom block; picking saves the path (the
+  path model support from c9ea651). Empty folder -> inline note; listing error -> toast
+  - console.error(dumpError). Tests +1 (31 pass), bundle 31.29 kB. AWAITING USER:
+    reload, Custom..., Browse..., choose the models folder, pick a file, dictate once.
+
 - 2026-12-05 ~20:45: user: "new err toast Popped up. You can check the logs now. There's
   also some weird thing that happened right now where it wasn't listening to my
   microphone for some reason. But restarting it seemed to have worked." Two events:
@@ -127,9 +144,9 @@ don't expect it to grow).
 
 ## Next moves (status)
 
-1. User hand-check of the two UI changes (reload Desktop; Browse picks a .bin file;
-   transcription then uses that exact file; a deleted path toasts "Model file not
-   found").
+1. User hand-check of the Browse redesign (reload Desktop; Custom...; Browse... picks a
+   FOLDER; the .bin files in it list in a "Model file" dropdown; picking saves the path;
+   transcription uses that exact file; a deleted path toasts "Model file not found").
 2. Still outstanding: the Phase 2 routing proof - one short dictation with the
    info-level build loaded, then read `[dictation]` lines in
    %USERPROFILE%\.local\share\opencode\log\opencode.log; verify `chunk via server in
