@@ -23,6 +23,18 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~20:55: user + toast screenshot: "Could not list the folder / Ipc
+  'opencode-dictation.whisper' is unavailable: no method 'listModels'". Mechanism
+  confirmed from opencode.log: bundle written 20:54:32 (window hot-reloads to the new
+  client), but the server-side plugin instance was still the pre-commit one (loaded at
+  the c97da74 commit) whose method set lacked listModels. The NEXT commit's .git/HEAD
+  write made the watcher reload the server at 20:56:50 with a NEW run id (2bda513f),
+  so the provider now has listModels without any manual restart. Lesson: window-side
+  and server-side plugin reloads are decoupled; after a commit that ADDS an Ipc method
+  the server self-heals via the watcher, but a click in the gap toasts "no method".
+  Mitigation shipped: the listing-failure toast now appends "Restart Desktop if this
+  persists." for the gap case.
+
 - 2026-12-05 ~20:5x: user (message itself dictated through the plugin, so voice input
   worked): "Hello, hello, hello. Checking in again. Couldn't open it as we expected, but
   I'm sure you'll be able to find out why now." Reading: the Browse repro ran on the
