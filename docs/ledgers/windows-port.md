@@ -38,6 +38,18 @@
 
 ## User reports
 
+- 2026-12-05 20:03: user testing Phase 2 live dictation (message itself is dictation
+  output): "All right, let's try it. I'm speaking again, checking it. And I mean, it's all
+  right. It wrote check in there, which isn't right. I said check in it. We'll see if that
+  stays in after the. After the pass that it is at the end. Yeah, all right."
+  Reading: overall OK; one word error observed - whisper wrote "check in" where the user
+  said "check in it"/"checking it"; user is watching whether the FINAL pass repairs it
+  (this message appears to be post-final text: "checking it" at the top is correct, but
+  "the pass that it is at the end" is garbled - small.en accuracy on real conversational
+  speech, not necessarily a plumbing bug). NOT a rejection; no action demanded. Possible
+  follow-ups to offer: model swap to turbo/medium via dropdown for accuracy; seam-drop
+  risk of dedupeChunk is covered by the final pass by design.
+
 - 2026-12-05 19:31: user: "OK plan is this: You will supervise agents working in serial.
   It will be a toggle in the settings called \"Live dictation\" (img1 as ref)" + screenshot
   of the "Send automatically" settings row (toggle switch on the right). DECISION: Phase 1
