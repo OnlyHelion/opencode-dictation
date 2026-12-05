@@ -103,6 +103,21 @@
   Second request: investigate LIVE dictation (transcribe while speaking) via a subagent,
   notes at %TEMP%\opencode\opencode-dictation-notes\live-dictation.md.
 
+- 2026-12-05 ~20:0x: live-dictation subagent finished. Notes:
+  %TEMP%\opencode\opencode-dictation-notes\live-dictation.md (17.6 KB, sections 0-4).
+  Findings: no true streaming in whisper.cpp; whisper-stream is a "quick-n-dirty" PoC that
+  grabs the mic via SDL2 (conflicts with our recorder). Correction: the pinned
+  whisper-bin-x64.zip (b5907) DOES ship whisper-stream.exe, whisper-server.exe,
+  whisper-vad-speech-segments.exe + SDL2.dll - so a resident whisper-server.exe needs no
+  new binary/build. Recommendation: Phase 1 = chunked-incremental (overlapping ~3 s chunks
+  via recorder.ts, background queue in main reusing transcribe(), composer insert()+setText()
+  for confirmed/pending UX; medium effort, zero new binaries). Phase 2 = resident
+  whisper-server.exe only if per-chunk model-reload latency bites. Vosk/faster-whisper =
+  large effort, not warranted. Key caveat: repetition/silence hallucination artifact must be
+  gated (skip sub-threshold chunks, -sns, drop repeated phrases) or live feels worse than
+  batch. Honest note: small.en batch is already near-live for short dictations; chunking
+  mainly helps long monologues. Presented to user; decision pending - do not implement yet.
+
 ## Next moves (status)
 
 1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
