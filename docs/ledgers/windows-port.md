@@ -107,6 +107,18 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   on confirmed folder. Row copy now mentions Custom…. Pre-check OK, AWAITING USER
   hand-check.
 
+- 2026-12-05 ~23:4x: user polish pass on the Model row, three asks. (1) Description too
+  long and stale: now "A preset or Custom name (downloads on first use from Hugging
+  Face), or a .bin from a picked folder. small.en is the CPU sweet spot." (2) Drop the
+  ellipsis characters from the Custom and Browse labels: Browse button reads "Browse",
+  the Custom option/trigger label reads "Custom" (CUSTOM_LABEL); the saved option VALUE
+  keeps "Custom…" on purpose so it can never collide with a real model name. (3) Browse
+  and Apply looked mismatched stacked: the host sizes settings buttons to their text
+  (button-v2 width:fit-content in the settings dialog), and the host's Button spreads
+  rest props onto the native button, so an inline width (EQUAL_BUTTON_WIDTH = 72px) on
+  both buttons beats that rule and makes them identical. Pre-check OK, AWAITING USER
+  hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
