@@ -79,6 +79,17 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   control leftward. The scoped width CSS and its wrapper class are removed. Pre-check OK
   (36 tests, typecheck clean), AWAITING USER hand-check.
 
+- 2026-12-05 ~23:2x: user asked which end of a very long model name gets hidden in the
+  right-anchored select (left head or right end under the chevron). Asar inspection: the
+  host's select-v2 ships NO ellipsis/nowrap rule on the value text (value slot shrinks via
+  min-width:0, chevron is flex:none), so an overlong label wraps or overflows the
+  fixed-height trigger - neither end is cleanly clipped today. Made it deterministic
+  instead, following the grow-leftward geometry: new pure clipLabel() in src/model-row.ts
+  (+1 test) caps the trigger label at 32 chars with a LEADING ellipsis - the tail (the
+  identifying suffix, sitting against the chevron) is kept, the head dropped; the dropdown
+  list still carries the full label. Applied to the saved-path option label and the Menu
+  fallback. Pre-check OK, AWAITING USER hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
