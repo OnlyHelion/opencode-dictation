@@ -38,6 +38,19 @@
 
 ## User reports
 
+- 2026-12-05 20:06: user: "with live dictation it wrote chicken it or something like
+  that" - refines the 20:03 report: the misrecognition was "chicken it" (user had said
+  "check in it"). Analysis for user: this is whisper's own acoustic mishearing (fast
+  "check-in-it" -> "chicken it"), NOT the chunk plumbing - dedupeChunk can only drop
+  repeated words, it can never morph one word into another. Live mode makes it likelier:
+  each chunk has ~3 s of isolated context; the full-file final pass usually repairs edge
+  errors but small.en can miss too. Whether the final text kept "chicken it" is still
+  unconfirmed - do NOT re-ask (user answered partially). Recommendation offered: switch
+  model to large-v3-turbo-q5_0 via the dropdown (resident server makes turbo chunks ~1 s
+  instead of ~3 s, so the accuracy/speed trade shifted); plus optional bump of the
+  "chunk via server/cli" log lines debug->info so the next test is verifiable. Awaiting
+  user decision; no code changed yet.
+
 - 2026-12-05 20:03: user testing Phase 2 live dictation (message itself is dictation
   output): "All right, let's try it. I'm speaking again, checking it. And I mean, it's all
   right. It wrote check in there, which isn't right. I said check in it. We'll see if that
