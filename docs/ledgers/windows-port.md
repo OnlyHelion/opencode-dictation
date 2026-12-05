@@ -59,6 +59,20 @@
   holds full-recording PCM (worst case ~115 MB at 600 s cap, freed on stop) - accepted v1.
   Step 3 RUNNING (ses_db8813cddffebtWfvoDYjaEm5g): gui.tsx + Ipc wiring.
 
+- 2026-12-05 ~20:4x: Step 3 DONE, commit cb7bdd1 (pushed). gui.tsx only; whisper.ts
+  untouched. transcribeChunk Ipc (shared TranscribeInput struct + runTranscribe helper in
+  main, debug log labels final/chunk). LiveSession in setup(): baseline=composer.text() at
+  start, 500 ms tick, skips while busy (hop not consumed), dedupeChunk folds results,
+  composer.setText(baseline+draft) live; finish() ends live first (done flag blocks late
+  writes), ALWAYS runs full-file final pass, replaces draft via setText on the captured
+  composer; empty final keeps non-empty draft; autoSend untouched; discard/onCleanup clear
+  timer+state. Verified SDK: text()/insert()/setText() all exist in 2.2.5 host-apis.d.ts.
+  Error choice: toast once per recording, keep going. Supervisor gate re-run: check OK,
+  19 tests pass, bundle 22.36 kB. v1 limitation documented in code: setText overwrites
+  mid-dictation user edits. AWAITING USER HAND-CHECK: Reload Desktop, Settings -> Dictation
+  -> toggle "Live dictation" ON, Ctrl+D, speak - expect text to appear while talking and
+  be replaced by the final pass on release. Pre-check OK, awaiting user.
+
 - 2026-12-05 19:27: user: "\"One more try, one more try...\" that was me talking not a
   hallucination". REJECTS the earlier explanation (entries below at 18:58 and ~19:0x) that
   the repetition was a whisper silence/hallucination artifact: the user actually said it,
