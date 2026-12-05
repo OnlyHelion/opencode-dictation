@@ -95,6 +95,18 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   trailing ellipsis (32-char cap unchanged); test flipped to match. Pre-check OK,
   AWAITING USER hand-check.
 
+- 2026-12-05 ~23:4x: user asked for Custom… back, with a new layout: the typed field
+  under the dropdown and Apply under Browse…; the fields disappear when a preset is
+  picked from the dropdown or when Browse confirms a folder. Implemented as a two-column
+  grid inside the control column (left = select + field, right = Browse + Apply, right
+  column auto-sized by the wider button, both right-aligned so Apply sits under Browse).
+  Mechanics restored from edfa083 per the user's pointer: custom/draft signals, valid()
+  via isModelSetting, draft<-props.value createEffect sync, saveDraft (save + toast +
+  clear picked), editDraft (clears picked), CUSTOM option in options() and the Menu
+  fallback, Select value = custom() ? CUSTOM : props.value, setCustom(false) in browse()
+  on confirmed folder. Row copy now mentions Custom…. Pre-check OK, AWAITING USER
+  hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
