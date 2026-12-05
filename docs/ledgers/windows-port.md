@@ -208,12 +208,34 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   handle), alternatives considered. Temp body file deleted after filing. "tie rows"
   still unanswered.
 
+- 2026-12-06 00:4x: user clarified "tie rows" meant the RETIRED row (legacy typed-name
+  row) - already gone; the restored Custom option is the user-approved design. Then:
+  Mac question answered (code is cross-platform by design - Homebrew dirs, brew hint,
+  whisper-server via brew formula confirmed shipped; the real gap is that Mac paths
+  were never re-tested on a Mac, flagged in the PR body). User decision: "pull request
+  for now; if nothing happens, make our own repo with appropriate attribution" (upstream
+  is MIT). PR FILED: https://github.com/qonto/opencode-dictation/pull/2 - curated single
+  commit 9b69b1c on branch windows-live-dictation off upstream/main (71e71fe): overlay
+  of main's final tree MINUS docs/ledgers + docs/agents (internal session records
+  including the user's dictated transcripts; fork-specific agent docs) and MINUS the
+  fork-specific "Agent skills" section of AGENTS.md (theirs says "macOS only"; the PR
+  version says "macOS and Windows" + the Windows runtime invariant). package.json
+  untouched (name/author/repository already correct for upstream). Branch pushed to the
+  fork; gate green on the commit (hook ran check+test+bundle). PR body states the
+  Windows hand-checks and explicitly flags macOS as preserved-but-untested.
+  FALLBACK if upstream stays quiet (dormant: 1 star, no commits since the Nov 18
+  import): standalone repo under the user's account; MIT duties = keep LICENSE (Qonto
+  copyright) + a README credit line; keep package name opencode-dictation (Ipc-prefix
+  invariant); repo-name/history choices pending with the user. Fork main is unchanged
+  (docs stay there); windows-live-dictation lives on the fork for the PR.
+
 ## Next moves (status)
 
-1. Question-dialog dictation bug: upstream request filed (#68580); workaround stands
-   (dictate -> text lands in the composer -> dismiss the question -> send there) until
-   upstream responds. Nothing to build; do not attempt the DOM injection unless asked.
-   Still awaiting the user's answer on what "tie rows" meant.
+1. Watch qonto/opencode-dictation#2. Expect little activity (dormant repo). If nothing
+   happens, spin off the user's own repo with attribution - pending their repo-name and
+   history decisions. No Mac hardware available here; the PR flags macOS as untested.
 2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
    (e.g. 4000 window / 2000 hop) - one constant + gate + commit. Deferred until asked.
-3. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
+3. Nothing else pending. Do not start unrequested work. Do NOT attempt the DOM
+   injection for the question-dialog dictation gap - the user chose the upstream route
+   (#68580); the workaround stands until it lands.
