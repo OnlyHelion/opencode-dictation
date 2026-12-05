@@ -6,6 +6,9 @@ don't expect it to grow).
 Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
 `docs/ledgers/archive/windows-port-reports-2026-12-05.md` (frozen; grep it).
 
+Policy (2026-12-06): ledgers record SUMMARIES only - never the user's messages verbatim.
+Existing verbatim quotes were scrubbed from this file and both archives.
+
 ## State as of 2026-12-05 ~22:3x
 
 - Branch `windows-support`, pushed through the 22:28-fix commit (chevron pin + legacy
@@ -31,24 +34,18 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
 
 ## User reports
 
-- 2026-12-05 ~22:28: user (dictated): "img1-2 this seems to work mostly fine, only issue
-  is the drop down box chevron changes depending in the length of the model that is
-  selected. I think it should be permanently stuck to our browsers, so they are aligned
-  with each other. So it doesn't go back and forth depending on how long the model that
-  is chosen is. ... I think the Chevron should stay over where browse is. Yeah / img3-4
-  This is where it pretty much just breaks, kind of like just before that we try to fix.
-  And the thing that I'm wondering is if we still need the old legacy way of doing it,
-  where you type the model, then click Apply. I feel like it's breaking what we have now
-  built. And isn't very necessary if we can now either select the ones that are in the
-  native folder or then pick another folder and then choose one of the ones that are in
-  the folder. I feel like it's fucking what we made now and doesn't really bring much. In
-  terms of features." + 4 screenshots (img1/2: preset and panel states where the chevron
-  slides with label length; img3/4: custom field+Apply clutter above/beside the panel).
-  Reading: (1) pin the select's width so the chevron never moves between states (host
-  Select sizes to its label; fix with scoped CSS full-width on the wrapper); (2) retire
-  the legacy typed-name row per the user's lean - the one real loss is download-on-first-
-  use for exotic names outside the presets, recoverable via a one-line preset addition on
-  request or a manual download + Browse. Row copy updated to match.
+- 2026-12-05 ~22:28: user (dictated) reported the Model row mostly works but flagged two
+  issues (+ 4 screenshots: img1/2 preset and panel states where the chevron slides with
+  label length; img3/4 custom field+Apply clutter above/beside the panel): (1) the
+  dropdown chevron moves with the selected model's name length - it should stay parked
+  next to Browse… in every state; (2) the legacy typed-name row (type a model + Apply)
+  feels unnecessary and breaks the new UI now that presets and folder picks cover
+  selection - leaning to retire it. Reading: (1) pin the select's width so the chevron
+  never moves between states (host Select sizes to its label; fix with scoped CSS
+  full-width on the wrapper); (2) retire the legacy typed-name row per the user's lean -
+  the one real loss is download-on-first-use for exotic names outside the presets,
+  recoverable via a one-line preset addition on request or a manual download + Browse.
+  Row copy updated to match.
   SHIPPED: select wrapper gets class dictation-model-select-wrap plus a scoped <style>
   pinning it (and its button child) to 100% width !important, so the chevron sits at a
   constant spot next to Browse…; the Custom… entry, field, Apply, draft/custom/valid/
@@ -92,8 +89,8 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   list still carries the full label. Applied to the saved-path option label and the Menu
   fallback. Pre-check OK, AWAITING USER hand-check.
 
-- 2026-12-05 ~23:3x: user picked the other clip direction: hide the END, keep the head
-  ("flip it, make the end get hidden"). clipLabel now keeps label.slice(0, max-1) +
+- 2026-12-05 ~23:3x: user picked the other clip direction: hide the END, keep the head.
+  clipLabel now keeps label.slice(0, max-1) +
   trailing ellipsis (32-char cap unchanged); test flipped to match. Pre-check OK,
   AWAITING USER hand-check.
 
@@ -131,8 +128,8 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   blocks <style> elements (asar hits were Chromium i18n strings only). Pre-check OK,
   AWAITING USER hand-check.
 
-- 2026-12-05 ~23:5x: user hand-check confirmed the equal-width buttons ("That is
-  perfect") and caught a bug in the same pass: a plain Enter while dictating sends the
+- 2026-12-05 ~23:5x: user hand-check confirmed the equal-width buttons and caught a bug
+  in the same pass: a plain Enter while dictating sends the
   composer as-is, skipping the final cleanup pass. User's call: Enter should stop the
   session like the shortcut does. Implemented in the setup window keydown capture
   handler (gui.tsx onKeyDown): plain Enter (no modifiers, not Shift, not IME composing)
@@ -147,7 +144,7 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   necessary. Finding: opencode.log is healthy (~92k INFO lines, INFO/WARN only) but has
   ZERO `[dictation]` lines despite many dictations - main-process `ctx.log.write` never
   reaches that file, so the routing proof via opencode.log is dead. User decision:
-  "clean up any diagnostic that have been left behind". Removal inventory (pre-edit
+  clean up any diagnostic left behind. Removal inventory (pre-edit
   line numbers, branch at c7e5aeb, tree clean):
   - src/gui.tsx: dumpError helper (64-81); console.error sites in finish() (377),
     toggle() (426), browse() folder pick (541) + folder listing (555); `log` helper
@@ -168,8 +165,8 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
     Routing-proof Next-move item retired; if it ever matters again, use a temporary
     marker file from the main process, not ctx.log.
 
-- 2026-12-06 00:2x: user chose "merge into main and clean out the prototype variants,
-  tie rows, and all the extra fluff". DONE: main fast-forwarded to 1d32c6d and pushed
+- 2026-12-06 00:2x: user chose to merge into main and clean out the prototype variants,
+  the "tie rows" and other leftovers (paraphrased). DONE: main fast-forwarded to 1d32c6d and pushed
   (71e71fe..1d32c6d); prototype/model-row-variants deleted local+remote; windows-support
   deleted local+remote after the merge (main == its tip); TEMP scratch deleted (old-
   settings-page.tsx, model-row.diff, prototype-model-row.html, dictation-bench*.{mjs,
@@ -212,9 +209,7 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   row) - already gone; the restored Custom option is the user-approved design. Then:
   Mac question answered (code is cross-platform by design - Homebrew dirs, brew hint,
   whisper-server via brew formula confirmed shipped; the real gap is that Mac paths
-  were never re-tested on a Mac, flagged in the PR body). User decision: "pull request
-  for now; if nothing happens, make our own repo with appropriate attribution" (upstream
-  is MIT). PR FILED: https://github.com/qonto/opencode-dictation/pull/2 - curated single
+  were never re-tested on a Mac, flagged in the PR body). User decision (paraphrased): open a pull request for now; if nothing happens, make our own repo with appropriate attribution (upstream is MIT). PR FILED: https://github.com/qonto/opencode-dictation/pull/2 - curated single
   commit 9b69b1c on branch windows-live-dictation off upstream/main (71e71fe): overlay
   of main's final tree MINUS docs/ledgers + docs/agents (internal session records
   including the user's dictated transcripts; fork-specific agent docs) and MINUS the
