@@ -96,6 +96,20 @@
   Timing constants unchanged this phase. No new downloads/deps. User approved: "yes send
   agents to do that" (19:5x, logged in User reports above).
 
+- 2026-12-05 ~20:3x: Step 4 DONE, commit 8c897d4 (pushed, hook gate green). New
+  src/server.ts: findWhisperServer (via new whisper.ts findWhisperBinary), ensureChunkServer
+  (single slot keyed model+language, ephemeral free port, readiness poll GET / 250ms/30s
+  deadline, DiedDuringStartup -> one fresh-port retry, log ring buffer 64 KB),
+  transcribeChunkServer (fetch primary + manual node:http multipart fallback, 30 s timeout,
+  parse {text} + TRIM, any failure -> killSlot + poison), stopChunkServer (kill + poison
+  reset), ChunkServerUnavailable, 120 s idle auto-stop (unref'd), slot-generation guard
+  against stop-mid-start. whisper.ts: exported IS_WINDOWS, findWhisperBinary(binary),
+  whisperThreads(); transcribe() behavior identical. test/server.test.ts: 5 new (24 total
+  pass; poison via bogus-binary ENOENT, no real binary needed). Node v26.12.1: fetch/
+  FormData/Blob present. Supervisor review: clean. Step 5 RUNNING
+  (ses_db8717c73ffevWq4vcm5iQsH58): gui.tsx Ipc wiring (startChunkServer/stopChunkServer,
+  transcribeChunk server->CLI fallback, warm-up at session start, stop at endLive/discard).
+
 - 2026-12-05 ~20:4x: Step 3 DONE, commit cb7bdd1 (pushed). gui.tsx only; whisper.ts
   untouched. transcribeChunk Ipc (shared TranscribeInput struct + runTranscribe helper in
   main, debug log labels final/chunk). LiveSession in setup(): baseline=composer.text() at
