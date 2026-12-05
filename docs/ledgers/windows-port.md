@@ -23,6 +23,37 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~21:4x: prototype agent delivered K:\OpenCode Dictation\prototype-model-row.html
+  (untracked throwaway; 3 variants A single-control / B combobox / C master-detail,
+  ?variant= + floating switcher; agent recommends A; notes in
+  %TEMP%\opencode\opencode-dictation-notes\model-row-prototypes.md). AWAITING USER PICK
+  or mix before any src change.
+  RESOLVED 21:47: user picked variant C, with one mandated behavior change (transient
+  folder panel); see next report.
+
+- 2026-12-05 ~21:47: user (dictated): "Send an agent to implement option C, but with the
+  folder detail box only appearing when having picked browse and chosen a folder. if a
+  user doesn't pick one of the options and leaves the option menu. it goes away to how
+  it was before clicking browse." + screenshot of prototype variant C. Reading: variant C
+  wins; the folder panel must be transient - shown only after a confirmed Browse+folder,
+  dismissed (Escape/outside click) back to the pre-Browse row when nothing is picked, and
+  closed after a pick with toast+check as confirmation. Agent ses_db808cde3ffeteKzek3jO4FqyL
+  implemented; supervisor verifying, gating, committing; prototype to be captured on a
+  throwaway branch per the prototype skill afterwards.
+  CAPTURED: prototype-model-row.html (all 3 variants) committed on branch
+  prototype/model-row-variants and pushed; the file is removed from the windows-support
+  working tree (main keeps only the validated decision). Re-open it with
+  `git switch prototype/model-row-variants` if ever needed.
+
+- 2026-12-05 ~21:35: user (dictated): "Looks good. with the toast and row length cap.
+  But i dont really like how the row is setup when choosing a custom folder. img1 feels
+  very clean and img2 seems very haphazardly. Can you send an agent to give me three
+  prototypes using the prototype skill. With the aim to improve how this row looks, in
+  html." Reading: toast + row cap are USER-CONFIRMED. New task: three throwaway HTML
+  prototypes of the Model row's custom-folder state (img1 = clean preset row, img2 =
+  current stacked custom state); agent uses the prototype skill; no src changes until the
+  user picks a direction.
+
 - 2026-12-05 ~21:27: user (dictated): "Also, when the name of the transcriber module is
   very long, like the turbo one is, the whole row pretty much grows infinitely. So there
   should probably be a stop somewhere where things start getting omitted or truncated."
@@ -42,6 +73,7 @@ don't expect it to grow).
   ctx.toast in gui.tsx; new pure displayName() helper (+test) collapses saved paths to
   the file name in the top dropdown label so the row stops stretching (full path stays
   in the field and the saved value). Gate: 36 tests, typecheck clean, bundle 32.25 kB.
+  USER-CONFIRMED 21:35 ("Looks good. with the toast and row length cap").
 
 - 2026-12-05 ~21:26: user: "Right, this is me trying to use turbo. Don't know if it is
   yet, because there's still no acknowledgement of changing. Maybe there should be like
