@@ -90,6 +90,19 @@
   lack it; runtime comes from the Desktop app). Native select when present, Menu fallback
   otherwise. Commit after this line.
 
+- 2026-12-05 ~19:3x: user on the reloaded settings page: "looks good" - the native
+  ui.Select path renders (chevron field + checkmarked list). UI work accepted.
+  Still open: DEFAULT_MODEL is large-v3-turbo-q5_0; user has not said whether to flip the
+  fork's default to small.en (asked twice, no answer yet - do not ask a third time, just
+  note it).
+
+- 2026-12-05 ~19:4x: user decision: "I think i can settle on small right now for the
+  port." -> flip DEFAULT_MODEL to small.en (supersedes the open item above). Watch:
+  MODEL_SHA256 in whisper.ts is keyed by DEFAULT_MODEL and holds turbo's hash; re-key it
+  to the literal "large-v3-turbo-q5_0" and pin small.en's sha256 from the HF API.
+  Second request: investigate LIVE dictation (transcribe while speaking) via a subagent,
+  notes at %TEMP%\opencode\opencode-dictation-notes\live-dictation.md.
+
 ## Next moves (status)
 
 1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
