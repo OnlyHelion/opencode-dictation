@@ -63,6 +63,27 @@
   whisper looping on trailing silence - normal, not a bug. Bench script kept at
   %TEMP%\opencode\dictation-bench.mjs, wav at dictation-bench.wav.
 
+- 2026-12-05 ~19:1x: user decision "Id like to test small" -> test `small.en` (already
+  downloaded: ggml-small.en.bin 465 MB in ~/.local/share/whisper-cpp). Bench on 8 s TTS
+  wav, -t 16: base.en 0.35 s, small.en 0.89 s, turbo-q5_0 2.96 s, all three perfect on
+  clean TTS. Win+H comparison discussed: streaming beats batch on latency; plugin's edge
+  is privacy/push-to-talk/composer insert.
+
+- 2026-12-05 19:06: user: "It opened Hugging Face when I clicked Apply. Is that because
+  it's not installed or is it because that's just what it's coded to do?" Answer: coded
+  that way - the Model row's description contains a Hugging Face anchor wired to
+  system.openExternal (settings-page.tsx ~line 156-166); it is a browse affordance, not
+  an install-state signal. small.en is already on disk. Caveat told to user: if the click
+  landed on the link instead of Apply, the setting was never saved - retype and Apply.
+
+- 2026-12-05 ~19:1x: user asked for a dropdown for Model "with the option of typing in
+  your own". Installed SDK is 2.2.5: its `Ui` has NO `Select` (saved SDK docs were newer
+  than the package - same trap as the SettingsLayout comment). Used `ui.Menu` with
+  `trigger: "button"` instead: presets tiny.en/base.en/small.en/
+  large-v3-turbo-q5_0/medium.en + separator + "Custom…" which reveals the free-text field.
+  ModelRow in settings-page.tsx; custom mode also initializes when the saved value is not
+  a preset. Lint/typecheck/test/bundle green.
+
 ## Next moves (status)
 
 1. DONE `359c536`: setup files committed (docs/agents/*, AGENTS.md block, this ledger).
