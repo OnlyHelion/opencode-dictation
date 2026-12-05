@@ -119,6 +119,16 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
   both buttons beats that rule and makes them identical. Pre-check OK, AWAITING USER
   hand-check.
 
+- 2026-12-05 ~23:5x: user hand-check: Browse and Apply still not equal width (inline
+  style attempt in 30336cf did nothing). Diagnosis: the runtime Button does not forward
+  a style prop (the SDK types were right), so the inline width never reached the DOM.
+  Fix: both buttons carry class dictation-equal-btn and the module injects one
+  stylesheet into document.head at load (`width: 72px !important`), which beats the
+  host's non-important settings rule button-v2 { width: fit-content }. Class forwarding
+  verified in the compiled button-v2 (class is merged into its classList); no app CSP
+  blocks <style> elements (asar hits were Chromium i18n strings only). Pre-check OK,
+  AWAITING USER hand-check.
+
 ## Next moves (status)
 
 1. User hand-check of the 22:28 + 22:5x fixes (reload Desktop; chevron stays put across
