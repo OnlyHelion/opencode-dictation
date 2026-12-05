@@ -38,6 +38,12 @@
 
 ## User reports
 
+- 2026-12-05 18:58: "Hello. This is using dictation. / One more try, one more try. /
+  this is me typing, its pretty slow?" - READ THIS AS DICTATION OUTPUT: the Windows port
+  works end-to-end (record -> transcribe -> insert into prompt). Two observations:
+  (a) transcription latency feels slow to the user; (b) whisper repetition artifact on
+  trailing silence ("One more try, one more try.") - normal whisper behaviour, not a bug.
+
 - 2026-12-05 (post-restart Desktop test): "opencode-dictation Failed -
   ReferenceError: process is not defined" at eval in `oc://renderer/assets/main-C44VjLUd.js`
   (screenshot). Diagnosis: the window/renderer bundle evaluates `dist/gui-experimental.cjs`,
@@ -48,6 +54,14 @@
   Fix committed `3d61762` (pushed): `proc` guarded const in whisper.ts; bundle verified -
   top level only mentions process inside `typeof process>"u"?void 0:process`; the two
   `process.platform` reads live in the main-only Ipc handler. Awaiting user Reload retest.
+
+- 2026-12-05 ~19:0x (after Reload): port WORKS end-to-end on Windows; user: "its pretty
+  slow?". Bench (8 s TTS wav, large-v3-turbo-q5_0, 32-core box, whisper-cli.exe from
+  %LOCALAPPDATA%\opencode-dictation\bin\Release): default threads 7.96 s, -t 8 4.37 s,
+  -t 16 2.93 s, -t 32 2.78 s. whisper-cli default is ~4 threads. Fix: transcribe() now
+  passes `-t min(cpus, 16)`. Also noted: "One more try, one more try." repetition is
+  whisper looping on trailing silence - normal, not a bug. Bench script kept at
+  %TEMP%\opencode\dictation-bench.mjs, wav at dictation-bench.wav.
 
 ## Next moves (status)
 
