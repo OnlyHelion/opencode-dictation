@@ -61,12 +61,33 @@ don't expect it to grow).
   `chunk via server in X ms` lines and close Phase 2 routing verification. Optional
   tuning if they want smarter live drafts: raise WINDOW_MS overlap (one constant).
 
+- 2026-12-05 ~20:3x: agent (ses_db8509f9fffe) completed the 20:28 UI task. Diff reviewed
+  by supervisor: settings.ts adds isModelPath (pure string, both OS forms, .bin suffix) +
+  isModelSetting; resolveModel accepts paths; whisper.ts findModel returns an existing
+  absolute path as-is (never searches/downloads for it); gui.tsx check handler throws
+  "Model file not found: <path>" for a missing path (caught -> toast, no bogus HF
+  download offer); browse wired via ctx.desktop.pick({extensions:["bin"]}) captured in
+  an IIFE local (narrowing doesn't survive the closure), picker rejection toasts;
+  settings-page.tsx ModelRow gains "Browse..." button (hidden when browse undefined),
+  picked path saved immediately + shown in field, valid() uses isModelSetting; live
+  dictation description swapped to user's exact text. New tests: test/settings.test.ts
+  (5) + findModel path test in whisper.test.ts (1) = 30 pass. Supervisor added one
+  defensive guard beyond the agent's work: download Ipc throws
+  "Cannot download a local model file: <path>" (resolveModel now accepts paths, so a
+  direct download call would have built a bogus HF URL; unreachable from the UI but
+  cheap). Supervisor gate re-run: fmt+check+30 tests+bundle 28.87 kB, all green.
+  PRE-CHECK OK, AWAITING USER: Desktop reload needed to see the copy change and the
+  Browse button (Settings -> Dictation -> Model -> Custom...).
+
 ## Next moves (status)
 
-1. Await the user's post-reload short dictation; read `[dictation]` lines in
+1. User hand-check of the two UI changes (reload Desktop; Browse picks a .bin file;
+   transcription then uses that exact file; a deleted path toasts "Model file not
+   found").
+2. Still outstanding: the Phase 2 routing proof - one short dictation with the
+   info-level build loaded, then read `[dictation]` lines in
    %USERPROFILE%\.local\share\opencode\log\opencode.log; verify `chunk via server in
-   X ms` appears (proof the resident server served chunks) + report first-chunk
-   (model load) vs steady-state timings and the final-pass timing on turbo.
-2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
+   X ms` + report first-chunk (model load) vs steady-state timings on turbo.
+3. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
    (e.g. 4000 window / 2000 hop) - one constant + gate + commit.
-3. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
+4. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
