@@ -23,6 +23,35 @@ don't expect it to grow).
 
 ## User reports
 
+- 2026-12-05 ~21:00: user (dictated): "send an agent to fox this, the ui here is a
+  mess. this is me dictating I don't know if it applied or not I picked the small one.
+  from browse. You tell me if it actually applied or not, cause I did not because I did
+  not get a confirmation on that." + screenshot of the Model row: Custom... dropdown,
+  field showing "small.en", Apply + Browse... buttons, a floating chevron trigger and
+  the folder-list popup open with the three .bin files (base 148 MB, turbo 574 MB,
+  small 488 MB). Reading: Browse + folder listing works; the user believes they picked
+  small.en from it but got NO confirmation and the field does not show a path, so the
+  pick may not have applied/saved. UI is messy (floating trigger, popup placement, no
+  pick feedback). Tasks: (1) verify from plugin storage whether the model setting is
+  the picked path or an old value and tell the user; (2) agent fixes the UI mess and
+  adds a visible confirmation on pick.
+  VERDICT 21:05: NOT applied. Evidence: (a) the field would show the full .bin path if
+  pickFile had run (setDraft(path) is unconditional) but shows the preset "small.en";
+  (b) no persisted settings value with a path exists in opencode.db / db-wal (scanned
+  copies for autoSend"/liveDictation"/plugin.opencode-dictation: zero hits; the host
+  store is not file-visible) nor in the Desktop leveldb dirs; (c) the popup sat open in
+  the screenshot => the click never reached the handler. The plumbing itself works
+  (listModels returned the 3 files). Agent ses_db831e25cffeqCOyCmhWoRgNlP launched to
+  redesign the pick inline (clickable rows, no floating popup) plus a visible
+  "Using <file>" confirmation and draft/value sync.
+  AGENT DONE 21:1x (ses_db831e25cffeqCOyCmhWoRgNlP): new src/model-row.ts pure
+  helpers (BrowsedFolder, folderBaseName, modelFileLabel, pickConfirmation) + 4 tests;
+  ModelRow now renders an inline bordered panel "Models in <folder>" with one
+  ui.Button row per .bin file, check icon on the saved one, click -> setDraft + save +
+  "Using <name>" note; createEffect syncs draft to props.value (reads only props.value);
+  gui.tsx browse returns {folder, files}. Gate re-verified by supervisor: 35 tests,
+  typecheck clean, bundle 31.94 kB. Committing now; user to reload and hand-check.
+
 - 2026-12-05 ~20:55: user + toast screenshot: "Could not list the folder / Ipc
   'opencode-dictation.whisper' is unavailable: no method 'listModels'". Mechanism
   confirmed from opencode.log: bundle written 20:54:32 (window hot-reloads to the new
@@ -156,9 +185,10 @@ don't expect it to grow).
 
 ## Next moves (status)
 
-1. User hand-check of the Browse redesign (reload Desktop; Custom...; Browse... picks a
-   FOLDER; the .bin files in it list in a "Model file" dropdown; picking saves the path;
-   transcription uses that exact file; a deleted path toasts "Model file not found").
+1. User hand-check of the inline Browse redesign (reload Desktop; Custom...; Browse...
+   picks a FOLDER; an inline panel lists the .bin files as clickable rows with a check
+   icon on the saved one; clicking a row saves the path AND shows "Using <name>"; a
+   deleted path toasts "Model file not found").
 2. Still outstanding: the Phase 2 routing proof - one short dictation with the
    info-level build loaded, then read `[dictation]` lines in
    %USERPROFILE%\.local\share\opencode\log\opencode.log; verify `chunk via server in
