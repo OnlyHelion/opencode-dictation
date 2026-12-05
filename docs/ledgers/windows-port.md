@@ -168,10 +168,33 @@ Completed user reports and their resolutions, 2026-12-05 ~20:28-21:5x:
     Routing-proof Next-move item retired; if it ever matters again, use a temporary
     marker file from the main process, not ctx.log.
 
+- 2026-12-06 00:2x: user chose "merge into main and clean out the prototype variants,
+  tie rows, and all the extra fluff". DONE: main fast-forwarded to 1d32c6d and pushed
+  (71e71fe..1d32c6d); prototype/model-row-variants deleted local+remote; windows-support
+  deleted local+remote after the merge (main == its tip); TEMP scratch deleted (old-
+  settings-page.tsx, model-row.diff, prototype-model-row.html, dictation-bench*.{mjs,
+  wav}, server-probe.mjs, probe-bundle*.cjs, step3/step5-gui.diff, whisper-bin zip).
+  Repo tree was already clean (every src file in use; all settings rows live). "tie
+  rows" unintelligible from dictation - ASKED the user what it meant. Upstream PR not
+  chosen; fork's main is now the working branch.
+
+- 2026-12-06 00:2x: NEW BUG (user-reported, dictated): when the agent asks a question
+  (question tool) and the user picks "Type your own answer", dictation does NOT appear
+  in that field, unlike the normal composer. Investigation: the plugin SDK's only text
+  write surface is SessionScreen.composer (host-apis.d.ts: text/insert/setText/focus);
+  the question answer field is a host component (app.asar i18n keys ui.question.*) the
+  plugin API does not expose, so live text lands in the composer behind the question
+  part (the user's dictated message did arrive once they dismissed the dialog and sent
+  from the composer - the workaround works but is not what they want). Options put to
+  the user: (a) keep the workaround; (b) DOM-injection experiment - detect a focused
+  non-composer input/textarea and write via the native value setter + input event
+  (works with React-controlled inputs but is fragile across Desktop updates); (c) file
+  an upstream SDK feature request. AWAITING USER choice.
+
 ## Next moves (status)
 
-1. Ship the diagnostics cleanup (this entry), commit + push, user hand-check that
-   dictation still works end to end (behavior must be identical; only logging removed).
+1. Await the user's choice on the question-dialog dictation bug (workaround vs DOM
+   injection vs upstream request) and their answer on what "tie rows" meant.
 2. If the user wants better live-draft quality: propose WINDOW_MS overlap increase
    (e.g. 4000 window / 2000 hop) - one constant + gate + commit. Deferred until asked.
 3. Nothing else pending. Do not start unrequested work (no PR, no upstream sync).
