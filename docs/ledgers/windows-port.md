@@ -255,6 +255,13 @@ Existing verbatim quotes were scrubbed from this file and both archives.
   PR #2 + fork, honest about Windows-only testing, frames the plugin as complementary to
   the native work in the thread. Temp body file deleted.
 
+- 2026-12-06 01:4x: user asked to also cover the question-dialog dictation gap in the
+  same comment. EDITED comment 7448176454 in place (no second comment): added a paragraph
+  describing the limitation (question tool's "Type your own answer" field not reachable
+  by plugin text input; transcript lands in the composer; workaround = dictate + dismiss)
+  and links feature request anomalyco/opencode#68580. Verified full body via API; temp
+  file deleted.
+
 ## Next moves (status)
 
 1. Watch qonto/opencode-dictation#2 (DCO fixed 2026-12-06; now purely awaiting review).
