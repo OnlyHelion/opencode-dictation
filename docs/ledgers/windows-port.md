@@ -235,6 +235,18 @@ Existing verbatim quotes were scrubbed from this file and both archives.
   (nothing actionable for us). No comments/reviews yet; upstream still dormant. Local
   back on main (clean); windows-live-dictation on the fork now at 7df0fb0.
 
+- 2026-12-06 01:2x: attribution check per user request: PR-branch README install line
+  said `github:OnlyHelion/opencode-dictation` (inherited from the fork-main overlay) -
+  WRONG for a PR against qonto (would redirect installs to the fork if merged; exactly
+  the kind of thing maintainers reject). Fixed to `github:qonto/opencode-dictation`,
+  amended (new sha 5d0e8ba, sign-off intact, tree diff = that one line only),
+  force-pushed; DCO green again, PR head confirmed 5d0e8ba. Verified clean: no
+  OnlyHelion refs anywhere in the branch; LICENSE untouched (Qonto copyright);
+  package.json author=Qonto + repository=qonto. Fork main's README KEEPS the
+  OnlyHelion install line on purpose (it is the fork's own install source). Note:
+  oxfmt-vs-autocrlf EOL friction keeps breaking the hook after branch switches -
+  fix pattern is `npx oxfmt <file>` then re-amend.
+
 ## Next moves (status)
 
 1. Watch qonto/opencode-dictation#2 (DCO fixed 2026-12-06; now purely awaiting review).
