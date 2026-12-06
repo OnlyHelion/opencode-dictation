@@ -247,6 +247,14 @@ Existing verbatim quotes were scrubbed from this file and both archives.
   oxfmt-vs-autocrlf EOL friction keeps breaking the hook after branch switches -
   fix pattern is `npx oxfmt <file>` then re-amend.
 
+- 2026-12-06 01:3x: user approved a comment on anomalyco/opencode#33300 (the voice-input
+  feature request where pauldes recommended the qonto plugin as "Mac only"), condition:
+  no obvious AI signs in the text. POSTED as OnlyHelion:
+  https://github.com/anomalyco/opencode/issues/33300#issuecomment-7448176454 - plain
+  prose (no bullets/em dashes/links-as-markdown), replies to pauldes's suggestion, links
+  PR #2 + fork, honest about Windows-only testing, frames the plugin as complementary to
+  the native work in the thread. Temp body file deleted.
+
 ## Next moves (status)
 
 1. Watch qonto/opencode-dictation#2 (DCO fixed 2026-12-06; now purely awaiting review).
