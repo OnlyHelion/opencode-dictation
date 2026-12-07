@@ -45,13 +45,14 @@ recording also shows a one-time **Dictation settings** pill. Recordings stop at 
 
 Open **Settings → Dictation**.
 
-| Setting            | Default    | What it does                                                                                                                                                        |
-| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Push-to-talk       | Off        | Hold the shortcut while you talk, and let go to stop. Off: press once to start, once to stop.                                                                       |
-| Send automatically | Off        | Send the transcript as soon as it is ready.                                                                                                                         |
-| Live dictation     | Off        | Transcribe while you speak; text updates as you talk. The final pass cleans up boundaries.                                                                          |
-| Language           | `en`       | A whisper language code such as `fr`, or `auto` to detect it (adds a short delay).                                                                                  |
-| Model              | `small.en` | Preset dropdown, or **Browse…** to a folder of [whisper.cpp models](https://huggingface.co/ggerganov/whisper.cpp/tree/main) (`.bin` files). Downloads on first use. |
+| Setting            | Default        | What it does                                                                                                                                                        |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Push-to-talk       | Off            | Hold the shortcut while you talk, and let go to stop. Off: press once to start, once to stop.                                                                       |
+| Send automatically | Off            | Send the transcript as soon as it is ready.                                                                                                                         |
+| Live dictation     | Off            | Transcribe while you speak; text updates as you talk. The final pass cleans up boundaries.                                                                          |
+| Language           | `en`           | A whisper language code such as `fr`, or `auto` to detect it (adds a short delay).                                                                                  |
+| Model              | `small.en`     | Preset dropdown, or **Browse…** to a folder of [whisper.cpp models](https://huggingface.co/ggerganov/whisper.cpp/tree/main) (`.bin` files). Downloads on first use. |
+| Input device       | System default | Which microphone to record from. System default follows your OS setting.                                                                                            |
 
 ## How it works
 
