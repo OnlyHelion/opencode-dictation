@@ -1,12 +1,13 @@
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { SOUND_LEVEL } from "./chunks.ts";
 import { DEFAULT_MODEL, MODELS_URL, isModelPath } from "./settings.ts";
-import { assertWav } from "./wav.ts";
+import { SAMPLE_RATE, assertWav, trimTrailingSilence } from "./wav.ts";
 
 // Checked even if Hugging Face serves a different file. Other models use the hash Hugging Face reports.
 const MODEL_SHA256: Record<string, string> = {
@@ -25,6 +26,9 @@ const MODEL_DIRS = [
 // Desktop starts with a minimal PATH that misses Homebrew.
 const BINARY_DIRS = ["/opt/homebrew/bin", "/usr/local/bin"];
 const TIMEOUT_MS = 120_000;
+// Trailing-silence pad kept when trimming before transcription: long enough
+// to protect a soft word ending from the cut.
+const SILENCE_PAD_MS = 300;
 
 // Windows runtime: the official ggml-org/whisper.cpp release with prebuilt CPU binaries.
 // Only "b"-tagged CI releases currently bundle Windows assets; bump the tag when that changes.
@@ -268,10 +272,50 @@ export async function downloadRuntime(): Promise<string> {
 }
 
 // whisper-cli and whisper-server both default to a handful of threads: measured
-// ~8 s for an 8 s clip on a 32-core box, 2.9 s with 16. Cap at 16; the gain
-// flattens past that. Shared with server.ts so both paths run the same width.
+// ~8 s for an 8 s clip on a 32-core box, 2.9 s with 16. Shared with server.ts
+// so both paths run the same width.
+//
+// The width caps at PHYSICAL cores, not logical: hyperthreads add 10-20% at
+// most, and oversubscription made encoding 2x slower on a 6-core laptop
+// (ggml-org/whisper.cpp#89, #3194, #200; details and sources in
+// docs/research/whisper-cpp-live-performance.md). The 16 ceiling stays: it was
+// the measured best on a 32-core box and the gain flattens past it.
+const THREAD_CAP = 16;
+
+// Physical-core detection, attempted once per process. macOS: sysctl. Windows:
+// one PowerShell CIM query (summed over sockets), ~0.5 s on the first call -
+// never at startup. Failure (or another platform) leaves the value undefined;
+// clampThreads then falls back to logical cores, the previous behaviour.
+const EXEC_OPTS = { timeout: 5_000, windowsHide: true };
+let physicalCores: number | undefined;
+let physicalCoresTried = false;
+
+function detectPhysicalCores(): number | undefined {
+  if (physicalCoresTried) return physicalCores;
+  physicalCoresTried = true;
+  let command: string | undefined;
+  if (proc?.platform === "darwin") command = "sysctl -n hw.physicalcpu";
+  else if (IS_WINDOWS)
+    command =
+      'powershell -NoProfile -Command "(Get-CimInstance Win32_Processor | Measure-Object NumberOfCores -Sum).Sum"';
+  if (command === undefined) return physicalCores;
+  try {
+    const parsed = Number.parseInt(execSync(command, EXEC_OPTS).toString().trim(), 10);
+    if (Number.isFinite(parsed) && parsed > 0) physicalCores = parsed;
+  } catch {
+    // Detection failed: stay on logical cores.
+  }
+  return physicalCores;
+}
+
+// The pure core of whisperThreads(), exported for unit tests: never above the
+// logical count or the cap, never below 1.
+export function clampThreads(physical: number | undefined, logical: number): number {
+  return Math.max(1, Math.min(physical ?? logical, logical, THREAD_CAP));
+}
+
 export function whisperThreads(): number {
-  return Math.max(1, Math.min(os.cpus().length, 16));
+  return clampThreads(detectPhysicalCores(), os.cpus().length);
 }
 
 export function parseWhisperOutput(stdout: string): string {
@@ -290,7 +334,18 @@ export async function transcribe(
   const file = path.join(dir, "recording.wav");
   try {
     assertWav(wav);
-    fs.writeFileSync(file, wav);
+    // Trailing-silence trim: whisper hallucinates words over long silent
+    // stretches (a stray "you" appended after the real transcript), so only
+    // the audio plus a short pad gets decoded. A WAV with no sound above the
+    // gate skips whisper entirely: the empty result makes the window report
+    // no speech (or keep a live draft), instead of decoding silence.
+    const trimmed = trimTrailingSilence(
+      wav,
+      SOUND_LEVEL,
+      Math.round((SILENCE_PAD_MS * SAMPLE_RATE) / 1000),
+    );
+    if (trimmed === undefined) return "";
+    fs.writeFileSync(file, trimmed.wav);
     const args = [
       "-m",
       input.model,

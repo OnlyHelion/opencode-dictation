@@ -43,3 +43,6 @@ rest first: `git stash push --keep-index`.
 Put the repo's absolute path in the `plugins` list of
 `~/.config/opencode/opencode.jsonc`. Desktop loads the working tree: run
 `npm run bundle`, then restart Desktop after each change.
+
+When something fails in Desktop (a toast, no transcript, a layout bug), read
+`docs/debugging.md` first: log locations, reload behaviour and host CSS.

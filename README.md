@@ -18,7 +18,8 @@ Local voice dictation for the [OpenCode](https://opencode.ai) Desktop app on mac
 brew install whisper-cpp
 ```
 
-- Windows: nothing to install. The official whisper.cpp CPU build is downloaded, checksum-verified, and extracted on first dictation.
+- Windows: nothing to install. The official whisper.cpp CPU build is downloaded, checksum-verified, and
+  extracted on first dictation into `%LOCALAPPDATA%\opencode-dictation\bin`.
 
 ## Install
 
@@ -26,7 +27,8 @@ brew install whisper-cpp
 opencode plugin add github:qonto/opencode-dictation
 ```
 
-Then restart Desktop. To load from a local checkout instead, put the repo's absolute path in the `plugins` list of `~/.config/opencode/opencode.jsonc`.
+Then restart Desktop. To load from a local checkout instead, put the repo's absolute path in the `plugins`
+list of `~/.config/opencode/opencode.jsonc`.
 
 ## Usage
 
@@ -35,17 +37,22 @@ so does clicking the status pill; in push-to-talk, letting go of the shortcut st
 `Enter` is held back so the cleaned transcript is what sends. The transcript goes into the prompt. Change the
 key in **Settings → Shortcuts**.
 
+While recording, a status pill above the composer shows the elapsed time (`Listening m:ss`) and turns to
+`Transcribing…` while the final pass runs; model and runtime downloads show `Downloading…`. The first
+recording also shows a one-time **Dictation settings** pill. Recordings stop at 10 minutes.
+
 ## Settings
 
 Open **Settings → Dictation**.
 
-| Setting            | Default    | What it does                                                                                                                                                     |
-| ------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Push-to-talk       | Off        | Hold the shortcut while you talk, and let go to stop. Off: press once to start, once to stop.                                                                    |
-| Send automatically | Off        | Send the transcript as soon as it is ready.                                                                                                                      |
-| Live dictation     | Off        | Transcribe while you speak; text updates as you talk. The final pass cleans up boundaries.                                                                       |
-| Language           | `en`       | A whisper language code such as `fr`, or `auto` to detect it (adds a short delay).                                                                               |
-| Model              | `small.en` | Preset dropdown or Custom…: any [whisper.cpp model](https://huggingface.co/ggerganov/whisper.cpp/tree/main), without `ggml-` and `.bin`. Downloads on first use. |
+| Setting            | Default        | What it does                                                                                                                                                        |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Push-to-talk       | Off            | Hold the shortcut while you talk, and let go to stop. Off: press once to start, once to stop.                                                                       |
+| Send automatically | Off            | Send the transcript as soon as it is ready.                                                                                                                         |
+| Live dictation     | Off            | Transcribe while you speak; text updates as you talk. The final pass cleans up boundaries.                                                                          |
+| Language           | `en`           | A whisper language code such as `fr`, or `auto` to detect it (adds a short delay).                                                                                  |
+| Model              | `small.en`     | Preset dropdown, or **Browse…** to a folder of [whisper.cpp models](https://huggingface.co/ggerganov/whisper.cpp/tree/main) (`.bin` files). Downloads on first use. |
+| Input device       | System default | Which microphone to record from. System default follows your OS setting.                                                                                            |
 
 ## How it works
 
