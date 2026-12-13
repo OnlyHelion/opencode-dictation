@@ -5,12 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { DEFAULT_MODEL, MODELS_URL } from "./settings.ts";
+import { DEFAULT_MODEL, MODELS_URL, isModelPath } from "./settings.ts";
 import { assertWav } from "./wav.ts";
 
 // Checked even if Hugging Face serves a different file. Other models use the hash Hugging Face reports.
 const MODEL_SHA256: Record<string, string> = {
-  [DEFAULT_MODEL]: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+  "large-v3-turbo-q5_0": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+  [DEFAULT_MODEL]: "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d",
 };
 const MAX_MODEL_BYTES = 4e9;
 
@@ -53,7 +54,36 @@ const fileName = (model: string) => `ggml-${model}.bin`;
 const modelUrl = (model: string) =>
   `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/${fileName(model)}`;
 
+// A .bin model file inside a browsed folder, for the settings file picker.
+export interface ModelFile {
+  path: string;
+  name: string;
+  size: number;
+}
+
+// The .bin files directly inside an absolute folder path, sorted by name. The
+// native file dialog refuses selections over 20 MB (Desktop's attachment limit),
+// which every whisper model exceeds, so Browse picks a folder and this lists its
+// models in the main process instead. Throws readable errors for the window to
+// toast; never follows into subfolders.
+export function listModelFiles(dir: string): ModelFile[] {
+  if (!path.isAbsolute(dir)) throw new Error(`Not an absolute folder path: ${dir}`);
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory())
+    throw new Error(`Folder not found: ${dir}`);
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".bin"))
+    .map((entry) => {
+      const file = path.join(dir, entry.name);
+      return { path: file, name: entry.name, size: fs.statSync(file).size };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function findModel(model: string): string | undefined {
+  // A browsed model is an absolute path: use it as-is when it exists, and never
+  // search or download for it (a path is not a Hugging Face name).
+  if (isModelPath(model)) return fs.existsSync(model) ? model : undefined;
   return MODEL_DIRS.map((dir) => path.join(dir, fileName(model))).find((file) =>
     fs.existsSync(file),
   );

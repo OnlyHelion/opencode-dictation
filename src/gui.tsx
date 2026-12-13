@@ -11,14 +11,22 @@ import {
   type ToastHandle,
   type ToastOptions,
 } from "@opencode/plugin/gui";
+import { type BrowsedFolder } from "./model-row.ts";
 import { type Recording, record } from "./recorder.ts";
 import { SettingsView } from "./settings-page.tsx";
-import { DEFAULT_SETTINGS, Settings, resolveLanguage, resolveModel } from "./settings.ts";
+import {
+  DEFAULT_SETTINGS,
+  Settings,
+  isModelPath,
+  resolveLanguage,
+  resolveModel,
+} from "./settings.ts";
 import {
   downloadModel,
   downloadRuntime,
   findModel,
   findWhisper,
+  listModelFiles,
   modelSize,
   transcribe,
 } from "./whisper.ts";
@@ -46,6 +54,13 @@ type Status =
   | { kind: "transcribing" }
   | { kind: "downloading"; what: string };
 
+// One .bin file in a browsed folder, as listModelFiles() reports it.
+const ModelFileInfo = Schema.Struct({
+  path: Schema.String,
+  name: Schema.String,
+  size: Schema.Number,
+});
+
 const DictationIpc = Ipc.define({
   id: "opencode-dictation.whisper",
   methods: {
@@ -62,6 +77,9 @@ const DictationIpc = Ipc.define({
     },
     download: { input: Schema.String },
     downloadRuntime: { output: Schema.String },
+    // Browse… picks a folder, not a file: the native dialog refuses files over
+    // 20 MB, so the main process lists the folder's .bin models instead.
+    listModels: { input: Schema.String, output: Schema.Array(ModelFileInfo) },
     transcribe: {
       input: Schema.Struct({
         wav: Schema.Uint8Array,
@@ -314,6 +332,47 @@ export default Plugin.define({
       window.removeEventListener("blur", onBlur);
     });
 
+    // The Browse button behind the Model row. Desktop's native file dialog
+    // refuses selections over 20 MB (its attachment limit), which every whisper
+    // model exceeds, so Browse picks a FOLDER and the main process lists the
+    // .bin files inside it for a second pick in the settings row. Cancelled
+    // folders resolve to undefined; a failed listing toasts and resolves to the
+    // folder with no files, so the row still says where it looked.
+    const browse = (() => {
+      // Captured in a local: ctx.desktop's narrowing does not survive the closure.
+      const desktop = ctx.desktop;
+      if (!desktop) return undefined;
+      return async (): Promise<BrowsedFolder | undefined> => {
+        let folder: string | undefined;
+        try {
+          [folder] = await desktop.pick({
+            directory: true,
+            title: "Choose the folder with your whisper models",
+          });
+        } catch (err) {
+          notify({
+            title: "Could not pick a model folder",
+            description: `${err instanceof Error ? err.message : String(err)}. You can type the model file path in the field instead.`,
+            variant: "error",
+          });
+          return undefined;
+        }
+        if (folder === undefined) return undefined;
+        try {
+          return { folder, files: await whisper.listModels(folder) };
+        } catch (err) {
+          notify({
+            title: "Could not list the folder",
+            // The usual cause right after an update: the window already runs the new
+            // bundle while the server-side plugin still serves the old method set.
+            description: `${err instanceof Error ? err.message : String(err)}. Restart Desktop if this persists.`,
+            variant: "error",
+          });
+          return { folder, files: [] };
+        }
+      };
+    })();
+
     ctx.add(SettingsPage, {
       id: "dictation",
       title: "Dictation",
@@ -332,6 +391,8 @@ export default Plugin.define({
           system={ctx.system}
           settings={ctx.stores.settings}
           keys={() => ctx.keybinds.keybind(recordCommand)}
+          browse={browse}
+          notify={(title, description) => notify({ title, description, variant: "success" })}
         />
       ),
     });
@@ -370,6 +431,10 @@ export default Plugin.define({
         try {
           const model = resolveModel(name);
           const found = findModel(model) !== undefined;
+          // A browsed path that no longer exists is a settings problem, not a
+          // missing download: left to fall through, the size lookup would fail with
+          // a confusing Hugging Face error, so report a clear not-found error instead.
+          if (!found && isModelPath(model)) throw new Error(`Model file not found: ${model}`);
           return {
             whisper: findWhisper() !== undefined,
             model: found,
@@ -392,11 +457,15 @@ export default Plugin.define({
 
       downloadRuntime: async () => downloadRuntime(),
 
+      listModels: async (dir) => listModelFiles(dir),
+
       download: async (name) => {
         const model = resolveModel(name);
-        downloading ??= downloadModel(model)
-          .then(() => log("info", `Downloaded model ${model}`))
-          .finally(() => (downloading = undefined));
+        // A browsed model is a local file, not a Hugging Face name: there is
+        // nothing to download for it. check() already errors before ready()
+        // could offer a download, so this is a guard against a direct call.
+        if (isModelPath(model)) throw new Error(`Cannot download a local model file: ${model}`);
+        downloading ??= downloadModel(model).finally(() => (downloading = undefined));
         await downloading;
       },
 
