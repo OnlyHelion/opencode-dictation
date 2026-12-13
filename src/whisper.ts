@@ -267,6 +267,13 @@ export async function downloadRuntime(): Promise<string> {
   }
 }
 
+// whisper-cli and whisper-server both default to a handful of threads: measured
+// ~8 s for an 8 s clip on a 32-core box, 2.9 s with 16. Cap at 16; the gain
+// flattens past that. Shared with server.ts so both paths run the same width.
+export function whisperThreads(): number {
+  return Math.max(1, Math.min(os.cpus().length, 16));
+}
+
 export function parseWhisperOutput(stdout: string): string {
   return stdout
     .replace(/\[.*?\]/g, "")
@@ -284,7 +291,18 @@ export async function transcribe(
   try {
     assertWav(wav);
     fs.writeFileSync(file, wav);
-    const args = ["-m", input.model, "-f", file, "-l", input.language, "-np", "-nt"];
+    const args = [
+      "-m",
+      input.model,
+      "-f",
+      file,
+      "-l",
+      input.language,
+      "-np",
+      "-nt",
+      "-t",
+      String(whisperThreads()),
+    ];
     const { code, stdout, stderr } = await run(input.binary, args);
     // whisper-cli exits 0 on an unknown language and prints the error instead.
     const languageError = stderr.match(/error: unknown language '([^']+)'/);

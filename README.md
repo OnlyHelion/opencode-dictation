@@ -30,8 +30,10 @@ Then restart Desktop. To load from a local checkout instead, put the repo's abso
 
 ## Usage
 
-Press `⌘D` (macOS) or `Ctrl+D` (Windows) to start recording, and again to stop. The transcript goes into the
-prompt. Change the key in **Settings → Shortcuts**.
+Press `⌘D` (macOS) or `Ctrl+D` (Windows) to start recording, and again to stop. A plain `Enter` also stops, and
+so does clicking the status pill; in push-to-talk, letting go of the shortcut stops. During the final pass,
+`Enter` is held back so the cleaned transcript is what sends. The transcript goes into the prompt. Change the
+key in **Settings → Shortcuts**.
 
 ## Settings
 
@@ -41,5 +43,14 @@ Open **Settings → Dictation**.
 | ------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Push-to-talk       | Off        | Hold the shortcut while you talk, and let go to stop. Off: press once to start, once to stop.                                                                    |
 | Send automatically | Off        | Send the transcript as soon as it is ready.                                                                                                                      |
+| Live dictation     | Off        | Transcribe while you speak; text updates as you talk. The final pass cleans up boundaries.                                                                       |
 | Language           | `en`       | A whisper language code such as `fr`, or `auto` to detect it (adds a short delay).                                                                               |
 | Model              | `small.en` | Preset dropdown or Custom…: any [whisper.cpp model](https://huggingface.co/ggerganov/whisper.cpp/tree/main), without `ggml-` and `.bin`. Downloads on first use. |
+
+## How it works
+
+- The mic stream is tapped while you record. With live dictation on, a resident `whisper-server` transcribes
+  short overlapping chunks while you speak and the composer text updates live.
+- When you stop, a final pass over the whole recording replaces that draft, so chunk seams do not leak into the
+  text. Without live dictation, the recording is transcribed in a single pass after you stop.
+- The resident server exits about two minutes after the last chunk.
